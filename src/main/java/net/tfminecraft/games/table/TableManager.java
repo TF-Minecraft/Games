@@ -1,5 +1,6 @@
 package net.tfminecraft.games.table;
 
+import net.tfminecraft.games.Chat;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -282,7 +283,7 @@ public final class TableManager implements Listener, WagerHost {
             tryPlace(player, at);
             return;
         }
-        player.sendMessage(Messages.get(requireDeck ? "place.armed" : "place.armed_admin"));
+        Chat.send(player, Messages.get(requireDeck ? "place.armed" : "place.armed_admin"));
     }
 
     private net.tfminecraft.games.ownership.TableOwnershipStore ownershipStore;
@@ -635,13 +636,13 @@ public final class TableManager implements Listener, WagerHost {
         }
         if (System.currentTimeMillis() > arm.expiresAt) {
             arms.remove(player.getUniqueId());
-            player.sendMessage(Messages.get("place.expired"));
+            Chat.send(player, Messages.get("place.expired"));
             return true;
         }
         ItemStack held = player.getInventory().getItemInMainHand();
         if (arm.requireDeck) {
             if (!TLibs.getItemAPI().getChecker().checkItemWithPath(held, CardLoader.getDeckItem())) {
-                player.sendMessage(Messages.get("place.need_deck"));
+                Chat.send(player, Messages.get("place.need_deck"));
                 return true;
             }
         }
@@ -650,12 +651,12 @@ public final class TableManager implements Listener, WagerHost {
         origin.setYaw(player.getLocation().getYaw());
         origin.setPitch(0f);
         if (tooClose(origin)) {
-            player.sendMessage(Messages.get("place.too_close"));
+            Messages.refuse(player, "place.too_close");
             return true;
         }
         Optional<Deck> created = Deck.create(Cache.cardSetOf(arm.gameId));
         if (created.isEmpty()) {
-            player.sendMessage(Messages.get("place.no_deck"));
+            Chat.send(player, Messages.get("place.no_deck"));
             return true;
         }
         Deck deck = created.get();
@@ -691,7 +692,7 @@ public final class TableManager implements Listener, WagerHost {
         } catch (RuntimeException ex) {
             despawnWorld(table);
             Games.plugin.getLogger().warning("[Games] Failed to spawn table: " + ex.getMessage());
-            player.sendMessage(Messages.get("place.spawn_failed"));
+            Chat.send(player, Messages.get("place.spawn_failed"));
             return true;
         }
         table.setDeckConsumed(arm.requireDeck);
@@ -702,7 +703,7 @@ public final class TableManager implements Listener, WagerHost {
             consumeOne(held, player);
         }
         arms.remove(player.getUniqueId());
-        player.sendMessage(Messages.get("place.done", "game", table.getGameId()));
+        Chat.send(player, Messages.get("place.done", "game", table.getGameId()));
         return true;
     }
 
@@ -729,7 +730,7 @@ public final class TableManager implements Listener, WagerHost {
             }
             Location origin = tablePlaceOrigin(event);
             if (origin == null) {
-                player.sendMessage(Messages.get("place.need_surface"));
+                Messages.refuse(player, "place.need_surface");
                 return;
             }
             event.setCancelled(true);
@@ -769,7 +770,7 @@ public final class TableManager implements Listener, WagerHost {
             return;
         }
         if (arms.remove(event.getPlayer().getUniqueId()) != null) {
-            event.getPlayer().sendMessage(Messages.get("place.cancelled"));
+            Chat.send(event.getPlayer(), Messages.get("place.cancelled"));
         }
     }
 
@@ -908,17 +909,17 @@ public final class TableManager implements Listener, WagerHost {
         }
         event.setCancelled(true);
         if (!mayPickUp(player, table)) {
-            player.sendMessage(Messages.get("place.pickup_denied"));
+            Chat.send(player, Messages.get("place.pickup_denied"));
             return;
         }
         if (table.live()) {
             // Picking up clears the felt, which mid-round would hand every bet back and undo the hand.
-            player.sendMessage(Messages.get("place.pickup_live"));
+            Messages.refuse(player, "place.pickup_live");
             return;
         }
         if (table.floatOwner() != null) {
             // Picking up would drop an absent dealer's tray at the picker's feet, so it waits for them.
-            player.sendMessage(Messages.get("dealer.float_held"));
+            Chat.send(player, Messages.get("dealer.float_held"));
             return;
         }
         pickup(player, table);
@@ -952,7 +953,7 @@ public final class TableManager implements Listener, WagerHost {
     private void pickup(Player player, Table table) {
         if (table.moneyBlocked() || net.tfminecraft.games.wager.WagerJournal.blocked(table)) return;
         if (!table.ownershipWriteReady()) {
-            player.sendMessage(Messages.get("place.pickup_denied"));
+            Chat.send(player, Messages.get("place.pickup_denied"));
             return;
         }
         cancelVote(table, "wager.cancelled");
@@ -983,7 +984,7 @@ public final class TableManager implements Listener, WagerHost {
         if (deckItem != null) {
             dropAt.getWorld().dropItemNaturally(dropAt, deckItem);
         }
-        player.sendMessage(Messages.get("place.picked_up"));
+        Chat.send(player, Messages.get("place.picked_up"));
         refreshGuildAutoIdle(guildId);
     }
 
@@ -1040,7 +1041,7 @@ public final class TableManager implements Listener, WagerHost {
         boolean stockDealer = game == null || game.showStockDealer();
         if (stockDealer) {
             if (auto && dealer == null) {
-                text.append("\n").append(Messages.get("label.dealer", "name", "Auto"));
+                text.append("\n").append(Messages.get("label.dealer", "name", Messages.get("label.automatic")));
             } else if (dealer != null) {
                 text.append("\n").append(Messages.get("label.dealer", "name", RpNames.of(dealer)));
             }
@@ -1451,32 +1452,32 @@ public final class TableManager implements Listener, WagerHost {
     public void proposeLoot(Player player, int denars) {
         Table table = tableWhereActive(player.getUniqueId());
         if (table == null) {
-            player.sendMessage(Messages.get("wager.no_table"));
+            Chat.send(player, Messages.get("wager.no_table"));
             return;
         }
         if (table.getVote() != null || lootArms.containsKey(player.getUniqueId())) {
-            player.sendMessage(Messages.get("wager.busy"));
+            Chat.send(player, Messages.get("wager.busy"));
             return;
         }
         if (table.isPaying()) {
-            player.sendMessage(Messages.get("wager.paying"));
+            Chat.send(player, Messages.get("wager.paying"));
             return;
         }
         if ("blackjack".equalsIgnoreCase(table.getGameId())) {
-            player.sendMessage(Messages.get("wager.coins_only"));
+            Chat.send(player, Messages.get("wager.coins_only"));
             return;
         }
         ItemStack held = player.getInventory().getItemInMainHand();
         if (held.isEmpty()) {
-            player.sendMessage(Messages.get("wager.need_item"));
+            Chat.send(player, Messages.get("wager.need_item"));
             return;
         }
         if (ChipItems.isChip(held) || (ChipItems.isChipKind(held) && !ChipItems.needsDeclaredValue(held))) {
-            player.sendMessage(Messages.get("wager.use_click"));
+            Chat.send(player, Messages.get("wager.use_click"));
             return;
         }
         if (Cache.wagerMinPlayers >= 2 && table.actives().size() < Cache.wagerMinPlayers) {
-            player.sendMessage(Messages.get("wager.need_players"));
+            Chat.send(player, Messages.get("wager.need_players", "reason", Messages.get("dealer.need_players")));
             return;
         }
         ItemStack snapshot = held.clone();
@@ -1498,15 +1499,15 @@ public final class TableManager implements Listener, WagerHost {
     public void commitStreet(Player player) {
         Table table = tableWhereActive(player.getUniqueId());
         if (table == null) {
-            player.sendMessage(Messages.get("wager.no_table"));
+            Chat.send(player, Messages.get("wager.no_table"));
             return;
         }
         if (table.getVote() != null) {
-            player.sendMessage(Messages.get("wager.busy"));
+            Chat.send(player, Messages.get("wager.busy"));
             return;
         }
         if (table.isPaying()) {
-            player.sendMessage(Messages.get("wager.paying"));
+            Chat.send(player, Messages.get("wager.paying"));
             return;
         }
         UUID owner = player.getUniqueId();
@@ -1519,13 +1520,13 @@ public final class TableManager implements Listener, WagerHost {
             refundStreet(table, player, street);
             saveSoon(table);
             game.onStreetCommit(table, player, value, true);
-            player.sendMessage(Messages.get("wager.folded"));
+            Chat.send(player, Messages.get("wager.folded"));
             return;
         }
         if (game != null) {
             game.onStreetCommit(table, player, value, false);
         }
-        player.sendMessage(Messages.get("wager.committed",
+        Chat.send(player, Messages.get("wager.committed",
                 "value", String.valueOf(value),
                 "need", String.valueOf(need)));
     }
@@ -2323,14 +2324,14 @@ public final class TableManager implements Listener, WagerHost {
             return false;
         }
         if (table.live()) {
-            player.sendMessage(Messages.get("place.options_live"));
+            Chat.send(player, Messages.get("place.options_live"));
             return true;
         }
         if (!canEditHouse(player, table)) {
             if (poker) {
                 return false;
             }
-            player.sendMessage(Messages.get("place.options_denied"));
+            Chat.send(player, Messages.get("place.options_denied"));
             return true;
         }
         net.tfminecraft.games.gui.TableOptionsGui.openEdit(player, table);
@@ -2394,7 +2395,7 @@ public final class TableManager implements Listener, WagerHost {
 
     private void tryManualFlush(Table table, Player player) {
         if (!allowManualPotFlush(table, player)) {
-            player.sendMessage(Messages.get("wager.no_flush"));
+            Chat.send(player, Messages.get("wager.no_flush"));
             return;
         }
         payout(table, player);
@@ -2554,7 +2555,7 @@ public final class TableManager implements Listener, WagerHost {
         cancelVote(table, "wager.cancelled");
         cancelLootArmsForTable(table.getId());
         if (table.isPaying()) {
-            winner.sendMessage(Messages.get("wager.paying"));
+            Chat.send(winner, Messages.get("wager.paying"));
             return;
         }
         if (table.ledger().isEmpty()) {
@@ -2576,7 +2577,7 @@ public final class TableManager implements Listener, WagerHost {
         flushPiles(table, flights, null);
         if (flights.isEmpty()) {
             // No chips to fly, so no wave lands to announce the winner. Say it now instead.
-            winner.sendMessage(Messages.get("wager.paid", "player", winner.getName()));
+            Chat.send(winner, Messages.get("wager.paid", "player", winner.getName()));
         }
     }
 
@@ -2816,7 +2817,7 @@ public final class TableManager implements Listener, WagerHost {
             for (UUID destId : dests) {
                 Player dest = Bukkit.getPlayer(destId);
                 if (dest != null) {
-                    dest.sendMessage(Messages.get("wager.paid", "player", dest.getName()));
+                    Chat.send(dest, Messages.get("wager.paid", "player", dest.getName()));
                 }
             }
         }
@@ -2849,7 +2850,7 @@ public final class TableManager implements Listener, WagerHost {
         // Every payout cancels the vote first, so a table with a vote is never mid-payout.
         Table table = tableForVote(player);
         if (table == null) {
-            player.sendMessage(Messages.get("wager.no_vote"));
+            Chat.send(player, Messages.get("wager.no_vote"));
             return;
         }
         WagerVote vote = table.getVote();
@@ -2858,12 +2859,12 @@ public final class TableManager implements Listener, WagerHost {
             if (!accept) {
                 cancelVote(table, "wager.cancelled");
             } else {
-                player.sendMessage(Messages.get("wager.not_eligible"));
+                Chat.send(player, Messages.get("wager.not_eligible"));
             }
             return;
         }
         if (vote.yes().contains(id) || vote.no().contains(id)) {
-            player.sendMessage(Messages.get("wager.already_voted"));
+            Chat.send(player, Messages.get("wager.already_voted"));
             return;
         }
         if (accept) {
@@ -2958,10 +2959,10 @@ public final class TableManager implements Listener, WagerHost {
         // Clearing or replacing the arm, and logging off, all cancel this timer.
         BukkitTask expire = Bukkit.getScheduler().runTaskLater(Games.plugin, () -> {
             clearLootArm(playerId);
-            player.sendMessage(Messages.get("wager.place_timeout"));
+            Chat.send(player, Messages.get("wager.place_timeout"));
         }, seconds * 20L);
         lootArms.put(playerId, new LootArm(tableId, copy, denars, expire));
-        player.sendMessage(Messages.get("wager.place_click", "seconds", String.valueOf(seconds)));
+        Chat.send(player, Messages.get("wager.place_click", "seconds", String.valueOf(seconds)));
     }
 
     /**
@@ -2980,7 +2981,7 @@ public final class TableManager implements Listener, WagerHost {
         }
         ItemStack held = player.getInventory().getItemInMainHand();
         if (!held.isSimilar(arm.item) || held.getAmount() < arm.item.getAmount()) {
-            player.sendMessage(Messages.get("wager.wrong_item"));
+            Chat.send(player, Messages.get("wager.wrong_item"));
             return true;
         }
         if (!dumpLoot(player, table, arm.item, arm.denars, felt.hit())) {
@@ -3015,7 +3016,7 @@ public final class TableManager implements Listener, WagerHost {
         }
         if (inShoeZone(table, at)
                 || (inTrayZone(table, at) && !isDealerTrayPlace(table, player.getUniqueId(), at))) {
-            player.sendMessage(Messages.get("wager.no_bet_zone"));
+            Chat.send(player, Messages.get("wager.no_bet_zone"));
             return false;
         }
         boolean dealerTray = isDealerTrayPlace(table, player.getUniqueId(), at);
@@ -3037,7 +3038,7 @@ public final class TableManager implements Listener, WagerHost {
                 .commit();
         // A refused transaction moves nothing, so the amount alone says whether it happened.
         if (staked.moved() < 1) {
-            player.sendMessage(Messages.get("wager.gone"));
+            Chat.send(player, Messages.get("wager.gone"));
             return false;
         }
         playChipSound(table, at);
@@ -3075,7 +3076,7 @@ public final class TableManager implements Listener, WagerHost {
             ids.addAll(table.getVote().eligible());
         }
         for (UUID id : ids) {
-            Bukkit.getPlayer(id).sendMessage(message);
+            Chat.send(Bukkit.getPlayer(id), message);
         }
     }
 
@@ -3117,19 +3118,19 @@ public final class TableManager implements Listener, WagerHost {
             return false;
         }
         if (inShoeZone(table, hit)) {
-            player.sendMessage(Messages.get("wager.no_bet_zone"));
+            Chat.send(player, Messages.get("wager.no_bet_zone"));
             return true;
         }
         boolean dealerTray = isDealerTrayPlace(table, player.getUniqueId(), hit);
         if (inTrayZone(table, hit) && !dealerTray) {
-            player.sendMessage(Messages.get("wager.no_bet_zone"));
+            Chat.send(player, Messages.get("wager.no_bet_zone"));
             return true;
         }
         if (dealerTray && refuseTrayStock(table, player)) {
             return true;
         }
         if (!dealerTray && "blackjack".equalsIgnoreCase(table.getGameId()) && (!table.betOpen() || table.live())) {
-            player.sendMessage(Messages.get("bet.closed"));
+            Chat.send(player, Messages.get("bet.closed"));
             return true;
         }
         if (table.isPaying()) {
@@ -3139,7 +3140,7 @@ public final class TableManager implements Listener, WagerHost {
             return true;
         }
         if ("blackjack".equalsIgnoreCase(table.getGameId()) && !ChipItems.isMoneyCoin(held)) {
-            player.sendMessage(Messages.get("wager.coins_only"));
+            Chat.send(player, Messages.get("wager.coins_only"));
             return true;
         }
         if (ChipItems.needsDeclaredValue(held)) {
@@ -3152,7 +3153,7 @@ public final class TableManager implements Listener, WagerHost {
                 : ChipItems.integerDenars(held);
         if (whole.isEmpty()) {
             if (ChipItems.isChipKind(held)) {
-                player.sendMessage(Messages.get("wager.not_whole"));
+                Chat.send(player, Messages.get("wager.not_whole"));
                 return true;
             }
             return false;
@@ -3160,7 +3161,7 @@ public final class TableManager implements Listener, WagerHost {
         int denars = whole.getAsInt();
         if (denars < 1) {
             // Sub-denar coins (silver) cannot be staked, so never eat the item for nothing.
-            player.sendMessage(Messages.get("wager.not_whole"));
+            Chat.send(player, Messages.get("wager.not_whole"));
             return true;
         }
         if (!dealerTray && refuseBlackjackPlace(player, table, player.getUniqueId(), denars)) {
@@ -3195,7 +3196,7 @@ public final class TableManager implements Listener, WagerHost {
         if (game == null || game.allowStake(table, player)) {
             return false;
         }
-        player.sendMessage(Messages.get("poker".equalsIgnoreCase(table.getGameId())
+        Chat.send(player, Messages.get("poker".equalsIgnoreCase(table.getGameId())
                 ? "poker.stake_closed" : "wager.not_in_hand"));
         return true;
     }
@@ -3208,7 +3209,7 @@ public final class TableManager implements Listener, WagerHost {
         if (!GuildTables.houseBacked(table)) {
             return false;
         }
-        dealer.sendMessage(Messages.get("wager.tray_is_funded"));
+        Chat.send(dealer, Messages.get("wager.tray_is_funded"));
         return true;
     }
 
@@ -3418,7 +3419,7 @@ public final class TableManager implements Listener, WagerHost {
         int max = table.maxBet();
         int have = ownedDenars(table, ownerId);
         if (have + placeDenars > max) {
-            player.sendMessage(Messages.get("bet.over_max", "max", String.valueOf(max)));
+            Chat.send(player, Messages.get("bet.over_max", "max", String.valueOf(max)));
             return true;
         }
         TableLayout layout = Cache.layoutOf(table.getGameId());
@@ -3427,7 +3428,7 @@ public final class TableManager implements Listener, WagerHost {
             cap = layout != null ? layout.maxBoxes() : 0;
         }
         if (cap > 0 && have < 1 && countBlackjackBoxes(table) >= cap) {
-            player.sendMessage(Messages.get("bet.table_full", "max", String.valueOf(cap)));
+            Chat.send(player, Messages.get("bet.table_full", "max", String.valueOf(cap)));
             return true;
         }
         return false;
@@ -3656,7 +3657,7 @@ public final class TableManager implements Listener, WagerHost {
         player.swingMainHand();
         playCardSound(player);
         Card card = hit.card.card();
-        player.sendMessage(Messages.get("card.info",
+        Chat.send(player, Messages.get("card.info",
                 "suit", CardNames.suitLabel(card.getSuit()),
                 "rank", CardNames.rankLabel(card)));
         UUID tokenId = hit.card.tokenId();
@@ -3762,7 +3763,7 @@ public final class TableManager implements Listener, WagerHost {
         int deal = Math.max(0, Cache.handDealTicks);
         holdLayout(playerId, stagger * Math.max(0, flying.size() - 1) + deal + 3);
         playCardSound(player);
-        player.sendMessage(Messages.get("hand.returned_selected"));
+        Chat.send(player, Messages.get("hand.returned_selected"));
         for (int i = 0; i < flying.size(); i++) {
             final Card card = flying.get(i);
             final DisplayPose ownerFrom = fromOwner.get(i);
@@ -4144,7 +4145,7 @@ public final class TableManager implements Listener, WagerHost {
         }
         // The shoe click only gets here once allowFreeDraw has passed.
         if (!player.getInventory().getItemInMainHand().isEmpty()) {
-            player.sendMessage(Messages.get("hand.need_empty"));
+            Chat.send(player, Messages.get("hand.need_empty"));
             return;
         }
         drawOneToPlayer(table, player, 0, null, null);
@@ -4159,22 +4160,22 @@ public final class TableManager implements Listener, WagerHost {
         int heldCount = table.getHands().getOrDefault(player.getUniqueId(), List.of()).size();
         List<Card> pending = dealPendingCards.get(player.getUniqueId());
         if (limit > 0 && heldCount + (pending == null ? 0 : pending.size()) >= limit) {
-            player.sendMessage(Messages.get("hand.limit"));
+            Messages.refuse(player, "hand.limit");
             return false;
         }
         Table other = tableHolding(player.getUniqueId());
         if (other != null && !other.getId().equals(table.getId())) {
-            player.sendMessage(Messages.get("hand.busy"));
+            Chat.send(player, Messages.get("hand.busy"));
             return false;
         }
         ItemStack back = TLibs.getItemAPI().getCreator().getItemFromPath(CardLoader.getBackItem());
         if (back == null) {
-            player.sendMessage(Messages.get("place.spawn_failed"));
+            Chat.send(player, Messages.get("place.spawn_failed"));
             return false;
         }
         if (table.getDeck().remaining() == 0) {
             if (table.getDeck().discarded() == 0) {
-                player.sendMessage(Messages.get("hand.empty"));
+                Messages.refuse(player, "hand.empty");
                 return false;
             }
             UUID playerId = player.getUniqueId();
@@ -4201,7 +4202,7 @@ public final class TableManager implements Listener, WagerHost {
                 if (table.getDeck().remaining() == 0) {
                     // The table's shuffle policy kept the discards out (blackjack shuffles per
                     // round), so there is nothing to deal until it does. Retrying would loop.
-                    player.sendMessage(Messages.get("hand.empty"));
+                    Messages.refuse(player, "hand.empty");
                     done.run();
                     return;
                 }
@@ -4273,7 +4274,7 @@ public final class TableManager implements Listener, WagerHost {
             table.getDeck().discard(card);
             rebuildCardStacks(table);
             saveSoon(table);
-            player.sendMessage(Messages.get("place.spawn_failed"));
+            Chat.send(player, Messages.get("place.spawn_failed"));
             return false;
         }
         DisplayManager.get().setLayoutOwner(courierId, playerId);
@@ -4798,7 +4799,7 @@ public final class TableManager implements Listener, WagerHost {
         }
         // Only the clock asks for a notice, and it skips players who are offline.
         if (notify) {
-            player.sendMessage(Messages.get("hand.returned"));
+            Chat.send(player, Messages.get("hand.returned"));
         }
     }
 

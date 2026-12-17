@@ -833,9 +833,11 @@ class BlackjackGameTest {
         table.setDealerId(null);
         assertTrue(game.tryClaimDealer(table, player));
         assertEquals(player.getUniqueId(), table.dealerId());
-        assertTrue(game.tryClaimDealer(table, dealer));
-        assertEquals(player.getUniqueId(), table.dealerId());
-        assertMessage(dealer, "dealer.taken");
+        try (var sent = net.tfminecraft.tlibs.feedback.SentMessages.record()) {
+            assertTrue(game.tryClaimDealer(table, dealer));
+            assertEquals(player.getUniqueId(), table.dealerId());
+            sent.assertSent(dealer, net.tfminecraft.tlibs.feedback.MessageType.INFO, "Someone else is already the dealer.");
+        }
         assertTrue(game.tryClaimDealer(table, player));
         assertNull(table.dealerId());
         verify(manager, times(2)).persistHouseChange(table);

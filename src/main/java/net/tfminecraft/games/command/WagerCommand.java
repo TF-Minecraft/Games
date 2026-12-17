@@ -1,5 +1,6 @@
 package net.tfminecraft.games.command;
 
+import net.tfminecraft.games.Chat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -19,7 +20,7 @@ public final class WagerCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Messages.get("wager.players_only"));
+            Chat.send(sender, Messages.get("wager.players_only"));
             return true;
         }
         if (args.length == 0) {
@@ -39,11 +40,11 @@ public final class WagerCommand implements CommandExecutor, TabCompleter {
         try {
             denars = Integer.parseInt(args[0]);
         } catch (NumberFormatException ex) {
-            player.sendMessage(Messages.get("wager.usage"));
+            Chat.send(player, Messages.get("wager.usage"));
             return true;
         }
         if (denars < 1) {
-            player.sendMessage(Messages.get("wager.need_amount"));
+            Chat.send(player, Messages.get("wager.need_amount"));
             return true;
         }
         TableManager.get().proposeLoot(player, denars);

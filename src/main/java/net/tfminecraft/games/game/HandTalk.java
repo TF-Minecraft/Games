@@ -62,15 +62,12 @@ final class HandTalk {
         return lines;
     }
 
-    /** Raw, so the caller's message formats the whole line in one pass. */
     private static String cardList(List<Card> cards) {
-        String template = Messages.getRaw("hand.card");
         List<String> parts = new ArrayList<>();
         for (Card card : cards) {
-            parts.add(template
-                    .replace("{rank}", CardNames.rankLabel(card))
-                    .replace("{suit}", CardNames.suitLabel(card.getSuit())));
+            parts.add(Messages.get("hand.card", "rank", CardNames.rankLabel(card),
+                    "suit", CardNames.suitLabel(card.getSuit())));
         }
-        return String.join(Messages.getRaw("hand.card_join"), parts);
+        return String.join(Messages.get("hand.card_join"), parts);
     }
 }

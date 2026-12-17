@@ -1,5 +1,6 @@
 package net.tfminecraft.games.game;
 
+import net.tfminecraft.games.Chat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -88,7 +89,7 @@ public final class PokerGame implements Game {
         List<Player> online = seatedOnline(table);
         if (online.size() < 2) {
             for (Player player : online) {
-                player.sendMessage(Messages.get("poker.need_players"));
+                Chat.send(player, Messages.get("poker.need_players"));
             }
             TableManager.get().endSession(table);
             return;
@@ -156,10 +157,10 @@ public final class PokerGame implements Game {
         switch (word) {
             case "check" -> {
                 if (contrib < street.currentBet) {
-                    player.sendMessage(Messages.get("poker.cannot_check"));
+                    Chat.send(player, Messages.get("poker.cannot_check"));
                     return;
                 }
-                announceAction(table, player, "checked");
+                announceAction(table, player, "poker.action_checked");
             }
             case "call" -> {
                 if (contrib < street.currentBet) {
@@ -169,7 +170,7 @@ public final class PokerGame implements Game {
                         contrib = streetContrib(table, id);
                     }
                     if (contrib < street.currentBet && !isAllIn(table, player)) {
-                        player.sendMessage(Messages.get("poker.need_call",
+                        Chat.send(player, Messages.get("poker.need_call",
                                 "n", String.valueOf(street.currentBet - contrib)));
                         return;
                     }
@@ -178,11 +179,11 @@ public final class PokerGame implements Game {
                     street.capped.remove(id);
                 }
                 if (isAllIn(table, player)) street.capped.add(id);
-                announceAction(table, player, "called");
+                announceAction(table, player, "poker.action_called");
             }
             case "raise" -> {
                 if (contrib <= street.currentBet) {
-                    player.sendMessage(Messages.get("poker.need_chips"));
+                    Chat.send(player, Messages.get("poker.need_chips"));
                     return;
                 }
                 street.currentBet = contrib;
@@ -200,7 +201,7 @@ public final class PokerGame implements Game {
                     TxResult result = WagerEngine.get().begin(table, "poker all in")
                             .move(pockets, Accounts.bucket(table, id), pockets.available()).commit();
                     if (!result.ok()) {
-                        player.sendMessage(Messages.get(result.messageKey()));
+                        Chat.send(player, Messages.get(result.messageKey()));
                         return;
                     }
                 }
@@ -214,7 +215,7 @@ public final class PokerGame implements Game {
             case "fold" -> {
                 street.folded.add(id);
                 TableManager.get().muckPlayer(table, id);
-                announceAction(table, player, "folded");
+                announceAction(table, player, "poker.action_folded");
             }
             default -> {
                 return;
@@ -846,20 +847,20 @@ public final class PokerGame implements Game {
     }
 
     private static void announceAllIn(Table table, Player player) {
-        announceAction(table, player, "allin");
-        player.sendMessage(Messages.get("poker.allin_notice"));
+        announceAction(table, player, "poker.action_allin");
+        Chat.send(player, Messages.get("poker.allin_notice"));
         if (!table.poker().enabled()) {
-            player.sendMessage(Messages.get("poker.cash_allin_hint"));
+            Chat.send(player, Messages.get("poker.cash_allin_hint"));
         }
     }
 
     private static void announceAction(Table table, Player player, String action) {
-        tellSeated(table, Messages.get("poker.action_" + action, "name", RpNames.of(player.getUniqueId())));
+        tellSeated(table, Messages.get(action, "name", RpNames.of(player.getUniqueId())));
     }
 
     private static void tellSeated(Table table, String message) {
         for (Player player : seatedOnline(table)) {
-            player.sendMessage(message);
+            Chat.send(player, message);
         }
     }
 }

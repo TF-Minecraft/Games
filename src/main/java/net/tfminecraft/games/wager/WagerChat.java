@@ -1,5 +1,6 @@
 package net.tfminecraft.games.wager;
 
+import net.tfminecraft.games.Chat;
 import java.util.Locale;
 
 import org.bukkit.Bukkit;
@@ -25,7 +26,7 @@ public final class WagerChat {
         String title = itemTitle(item);
         int idx = raw.indexOf("{item}");
         if (idx < 0) {
-            viewer.sendMessage(raw);
+            Chat.send(viewer, raw);
             return;
         }
         JsonArray root = new JsonArray();

@@ -1,5 +1,6 @@
 package net.tfminecraft.games.game;
 
+import net.tfminecraft.games.Chat;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -90,7 +91,7 @@ public final class BlackjackGame implements Game {
     /** Tells a box owner something, if they are still online to hear it. */
     private static void tell(Player player, String message) {
         if (player != null) {
-            player.sendMessage(message);
+            Chat.send(player, message);
         }
     }
 
@@ -106,7 +107,7 @@ public final class BlackjackGame implements Game {
         if (table.floatOwner() != null) {
             // Only a dealer who is offline still has a float waiting here: anyone online gets theirs
             // back when their round ends or they log in. A new dealer would be paying with it.
-            player.sendMessage(Messages.get("dealer.float_held"));
+            Chat.send(player, Messages.get("dealer.float_held"));
             return true;
         }
         if (auto(table)) {
@@ -114,39 +115,39 @@ public final class BlackjackGame implements Game {
                 return true;
             }
             if (table.staffMint()) {
-                player.sendMessage(Messages.get("dealer.staff_table"));
+                Chat.send(player, Messages.get("dealer.staff_table"));
                 return true;
             }
             if (!GuildTables.mayDeal(table, player)) {
-                player.sendMessage(Messages.get("dealer.denied"));
+                Chat.send(player, Messages.get("dealer.denied"));
                 return true;
             }
             // The float in the tray belongs to the guild, not to whoever takes the shoe.
             TableManager.get().bankAutoTray(table);
             table.setDealerId(player.getUniqueId());
             TableManager.get().persistHouseChange(table);
-            player.sendMessage(Messages.get("dealer.takeover"));
+            Chat.send(player, Messages.get("dealer.takeover"));
             return true;
         }
         UUID have = table.dealerId();
         if (have == null) {
             if (!GuildTables.mayDeal(table, player)) {
-                player.sendMessage(Messages.get("dealer.denied"));
+                Chat.send(player, Messages.get("dealer.denied"));
                 return true;
             }
             table.setDealerId(player.getUniqueId());
             TableManager.get().persistHouseChange(table);
-            player.sendMessage(Messages.get("dealer.claimed"));
+            Chat.send(player, Messages.get("dealer.claimed"));
             return true;
         }
         if (have.equals(player.getUniqueId())) {
             table.setDealerId(null);
             TableManager.get().returnDealerFloat(table, player);
             TableManager.get().persistHouseChange(table);
-            player.sendMessage(Messages.get("dealer.unset"));
+            Chat.send(player, Messages.get("dealer.unset"));
             return true;
         }
-        player.sendMessage(Messages.get("dealer.taken"));
+        Messages.refuse(player, "dealer.taken");
         return true;
     }
 
@@ -173,7 +174,7 @@ public final class BlackjackGame implements Game {
         if (PLAY.equals(table.phase()) && table.actor() != null) {
             lines.add(Messages.get("label.turn", "name", RpNames.of(table.actor())));
         } else if (DEALER.equals(table.phase())) {
-            lines.add(Messages.get("label.turn", "name", "Dealer"));
+            lines.add(Messages.get("label.turn", "name", Messages.get("label.house_dealer")));
         }
         int total = 0;
         List<BjHand> hands = rounds.getOrDefault(table.getId(), List.of());
@@ -344,7 +345,7 @@ public final class BlackjackGame implements Game {
             List<PayoutFlight> flights = new ArrayList<>();
             WagerEngine.get().refund(table, player.getUniqueId(), player, denars, flights, "bet not covered");
             TableManager.get().flushPiles(table, flights, null);
-            player.sendMessage(Messages.get("bet.bank_short"));
+            Chat.send(player, Messages.get("bet.bank_short"));
             return;
         }
         onChipIn(table, player);
@@ -421,7 +422,7 @@ public final class BlackjackGame implements Game {
         rounds.get(table.getId()).removeIf(hand -> owner.equals(hand.owner));
         table.actives().remove(owner);
         TableManager.get().flushPiles(table, flights, null);
-        player.sendMessage(Messages.get("bet.forfeit"));
+        Chat.send(player, Messages.get("bet.forfeit"));
     }
 
     /**
@@ -826,12 +827,12 @@ public final class BlackjackGame implements Game {
         List<HandCard> cards = cardsOf(table, hand);
         // A doubled hand normally holds three cards, but not if its card failed to spawn.
         if (hand.doubled || hand.splitAces || cards.size() != 2) {
-            player.sendMessage(Messages.get("bet.no_double"));
+            Chat.send(player, Messages.get("bet.no_double"));
             return;
         }
         // Before the chips move, not after: a refused cover used to leave the bet doubled anyway.
         if (!houseCanCover(table, hand.bet)) {
-            player.sendMessage(Messages.get("bet.bank_short"));
+            Chat.send(player, Messages.get("bet.bank_short"));
             return;
         }
         if (!stakeExtra(table, player, hand.bet)) {
@@ -840,7 +841,7 @@ public final class BlackjackGame implements Game {
         hand.bet *= 2;
         hand.doubled = true;
         checkBoxBets(table, "double");
-        player.sendMessage(Messages.get("bet.doubled"));
+        Chat.send(player, Messages.get("bet.doubled"));
         speak(table, player, "double");
         TableManager.get().refreshLabel(table);
         dealToHand(table, player, hand);
@@ -855,11 +856,11 @@ public final class BlackjackGame implements Game {
         List<HandCard> cards = cardsOf(table, hand);
         if (boxHands.size() >= maxHandsPerBox(table) || cards.size() != 2 || !isPair(cards)
                 || (hand.splitAces && !resplitAces(table))) {
-            player.sendMessage(Messages.get("bet.no_split"));
+            Chat.send(player, Messages.get("bet.no_split"));
             return;
         }
         if (!houseCanCover(table, hand.bet)) {
-            player.sendMessage(Messages.get("bet.bank_short"));
+            Chat.send(player, Messages.get("bet.bank_short"));
             return;
         }
         if (!stakeExtra(table, player, hand.bet)) {
@@ -883,7 +884,7 @@ public final class BlackjackGame implements Game {
         moving.setSlot(second.slot);
         manager.relayoutHand(table, player);
         checkBoxBets(table, "split");
-        player.sendMessage(Messages.get("bet.split"));
+        Chat.send(player, Messages.get("bet.split"));
         speak(table, player, "split");
         manager.refreshLabel(table);
         table.setPhase(DEAL);
@@ -963,7 +964,7 @@ public final class BlackjackGame implements Game {
                 Accounts.bucket(table, owner).placedAt(manager.boxLocation(table, owner)), bet);
         TxResult result = tx.commit();
         if (!result.ok()) {
-            player.sendMessage(refusal(result, bet));
+            Chat.send(player, refusal(result, bet));
             return false;
         }
         manager.playChipSound(table, manager.boxLocation(table, owner));
@@ -1106,7 +1107,7 @@ public final class BlackjackGame implements Game {
     private void finishPlayerCard(Table table, Player player, BjHand hand) {
         int total = bestTotal(cardsOf(table, hand));
         if (total > 21) {
-            player.sendMessage(Messages.get("bet.bust"));
+            Chat.send(player, Messages.get("bet.bust"));
             nextHand(table);
             return;
         }

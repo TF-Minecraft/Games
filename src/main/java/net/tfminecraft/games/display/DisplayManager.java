@@ -1,5 +1,6 @@
 package net.tfminecraft.games.display;
 
+import net.tfminecraft.games.Chat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -259,7 +260,7 @@ public final class DisplayManager implements Listener {
             return;
         }
         event.setCancelled(true);
-        event.getPlayer().sendMessage(Messages.get("display.clicked", "token", tokenId));
+        Chat.send(event.getPlayer(), Messages.get("display.clicked", "token", tokenId));
     }
 
     /**

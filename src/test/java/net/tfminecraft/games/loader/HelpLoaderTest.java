@@ -113,7 +113,7 @@ class HelpLoaderTest {
         Player player = mock(Player.class);
         Location at = new Location(null, 1, 2, 3);
         when(player.getLocation()).thenReturn(at);
-        Cache.helpBook("poker").openFor(player);
+        Cache.helpBook("poker").openFor(player, "poker");
         ArgumentCaptor<ItemStack> opened = ArgumentCaptor.forClass(ItemStack.class);
         verify(player).openBook(opened.capture());
         ItemStack book = opened.getValue();
@@ -121,7 +121,7 @@ class HelpLoaderTest {
         BookMeta meta = (BookMeta) book.getItemMeta();
         assertEquals("§aPoker", meta.getTitle());
         assertEquals("§bDealer", meta.getAuthor());
-        assertEquals(List.of("§cFirst page", "Second page"), meta.getPages());
+        assertEquals(List.of("§cFirst page", "\u00a7x\u00a74\u00a70\u00a74\u00a70\u00a74\u00a70Second page"), meta.getPages());
         verify(player).playSound(at, Sound.ITEM_BOOK_PAGE_TURN, 1f, 1f);
         verify(player, never()).getInventory();
     }
@@ -135,8 +135,8 @@ class HelpLoaderTest {
                 """)));
         Player player = mock(Player.class);
         when(player.getLocation()).thenReturn(new Location(null, 0, 0, 0));
-        Cache.helpBook("blank").openFor(player);
-        Cache.helpBook("long").openFor(player);
+        Cache.helpBook("blank").openFor(player, "blank");
+        Cache.helpBook("long").openFor(player, "long");
         ArgumentCaptor<ItemStack> opened = ArgumentCaptor.forClass(ItemStack.class);
         verify(player, times(2)).openBook(opened.capture());
         BookMeta blank = (BookMeta) opened.getAllValues().getFirst().getItemMeta();

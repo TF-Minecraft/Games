@@ -42,7 +42,18 @@ class CommandManagerTest {
         table = new Table(UUID.randomUUID(), "freeplay", null, 0, null);
         managers = mockStatic(TableManager.class);
         managers.when(TableManager::get).thenReturn(manager);
-        messages = mockStatic(Messages.class, call -> call.getArgument(0));
+        messages = mockStatic(Messages.class, call -> {
+            if (call.getMethod().getName().equals("refuse")) {
+                call.getArgument(0, org.bukkit.entity.Player.class).sendMessage(call.getArgument(1, String.class));
+                return null;
+            }
+            if (call.getMethod().getName().equals("reportReload")) {
+                call.getArgument(0, org.bukkit.command.CommandSender.class).sendMessage(
+                        call.getArgument(1, Boolean.class) ? "reload.success" : "reload.failed");
+                return null;
+            }
+            return call.getArgument(0);
+        });
     }
     @AfterEach void tearDown() { messages.close(); managers.close(); }
     private void run(String... args) { assertTrue(commands.onCommand(player, command, "games", args)); }
@@ -427,8 +438,8 @@ class CommandManagerTest {
             HelpBook poker = mock(HelpBook.class);
             Cache.helpBooks.put("index", index);
             Cache.helpBooks.put("poker", poker);
-            run("help"); verify(index).openFor(player);
-            run("help", "POKER"); verify(poker).openFor(player);
+            run("help"); verify(index).openFor(player, "index");
+            run("help", "POKER"); verify(poker).openFor(player, "poker");
             run("help", "rules"); verify(player, times(2)).sendMessage("help.unknown");
             assertEquals(List.of("poker"), commands.onTabComplete(player, command, "games", new String[] {"help", ""}));
         } finally { Cache.helpBooks.clear(); Cache.helpBooks.putAll(saved); }

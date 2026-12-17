@@ -1,5 +1,6 @@
 package net.tfminecraft.games.gui;
 
+import net.tfminecraft.games.Chat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -227,7 +228,7 @@ public final class TableOptionsGui implements Listener {
                 holder.gameId(), holder.house(), field,holder.session());
         prompts.put(id, prompt);
         player.closeInventory();
-        player.sendMessage(Messages.get("place.options_chat_" + field.key));
+        Chat.send(player, Messages.get(field.key));
         Bukkit.getScheduler().runTaskLater(Games.plugin, () -> {
             ChatPrompt still = prompts.get(id);
             if (still != prompt) {
@@ -235,7 +236,7 @@ public final class TableOptionsGui implements Listener {
             }
             // Quitting clears the prompt, so a prompt that is still waiting belongs to an online player.
             prompts.remove(id);
-            if(net.tfminecraft.games.ownership.CharacterAccess.current(prompt.session)) Bukkit.getPlayer(id).sendMessage(Messages.get("place.options_chat_timeout"));
+            if(net.tfminecraft.games.ownership.CharacterAccess.current(prompt.session)) Chat.send(Bukkit.getPlayer(id), Messages.get("place.options_chat_timeout"));
         }, CHAT_TICKS);
     }
 
@@ -269,7 +270,7 @@ public final class TableOptionsGui implements Listener {
             if(table==null || !prompt.house.matchesOwner(table)) return;
         }
         if (raw.equalsIgnoreCase("cancel")) {
-            player.sendMessage(Messages.get("place.options_chat_cancelled"));
+            Chat.send(player, Messages.get("place.options_chat_cancelled"));
             reopen(player, prompt);
             return;
         }
@@ -277,7 +278,7 @@ public final class TableOptionsGui implements Listener {
         try {
             value = Integer.parseInt(raw);
         } catch (NumberFormatException ex) {
-            player.sendMessage(Messages.get("place.options_chat_invalid"));
+            Chat.send(player, Messages.get("place.options_chat_invalid"));
             reopen(player, prompt);
             return;
         }
@@ -301,7 +302,7 @@ public final class TableOptionsGui implements Listener {
             case BIG -> setBlind(value, house.smallBlind(), value, house::setBigBlind);
         };
         if (refusal != null) {
-            player.sendMessage(Messages.get(refusal));
+            Chat.send(player, Messages.get(refusal));
             reopen(player, prompt);
             return;
         }
@@ -335,16 +336,16 @@ public final class TableOptionsGui implements Listener {
         if (holder.editTableId() != null) {
             Table table = TableManager.get().table(holder.editTableId());
             if (table == null || table.live()) {
-                player.sendMessage(Messages.get("place.options_live"));
+                Chat.send(player, Messages.get("place.options_live"));
                 return;
             }
             if (!TableManager.get().canEditHouse(player, table)) {
-                player.sendMessage(Messages.get("place.options_denied"));
+                Chat.send(player, Messages.get("place.options_denied"));
                 return;
             }
             if(!house.matchesOwner(table)) return;
             TableManager.get().applyHouse(table, house);
-            player.sendMessage(Messages.get("place.options_saved"));
+            Chat.send(player, Messages.get("place.options_saved"));
             return;
         }
         house.setOwnerPlayer(holder.session().account());
@@ -355,7 +356,7 @@ public final class TableOptionsGui implements Listener {
             TableManager.get().tryPlace(player, at);
             return;
         }
-        player.sendMessage(Messages.get(holder.requireDeck() ? "place.armed" : "place.armed_admin"));
+        Chat.send(player, Messages.get(holder.requireDeck() ? "place.armed" : "place.armed_admin"));
     }
 
     /** Sets a blind when the pair stays valid; otherwise the messages.yml key explaining why not. */
@@ -431,11 +432,11 @@ public final class TableOptionsGui implements Listener {
     }
 
     private enum ChatField {
-        MIN("min"),
-        MAX("max"),
-        BOXES("boxes"),
-        SMALL("small"),
-        BIG("big");
+        MIN("place.options_chat_min"),
+        MAX("place.options_chat_max"),
+        BOXES("place.options_chat_boxes"),
+        SMALL("place.options_chat_small"),
+        BIG("place.options_chat_big");
 
         private final String key;
 

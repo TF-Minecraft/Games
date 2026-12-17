@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 
+import net.tfminecraft.games.Messages;
 import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 
 /**
@@ -28,14 +29,14 @@ public record HelpBook(String title, String author, List<String> pages) {
      */
     // Keep the existing legacy text representation, formatting, and exact-string comparisons.
     @SuppressWarnings("deprecation")
-    public void openFor(Player player) {
+    public void openFor(Player player, String id) {
         ItemStack item = new ItemStack(Material.WRITTEN_BOOK);
         BookMeta meta = (BookMeta) item.getItemMeta();
-        meta.setTitle(trim(title.isBlank() ? "Help" : title));
-        meta.setAuthor(StringFormatter.formatHex(author.isBlank() ? "The house" : author));
+        meta.setTitle(trim(Messages.bookField(id, "title", title.isBlank() ? "Help" : title)));
+        meta.setAuthor(StringFormatter.formatHex(Messages.bookField(id, "author", author.isBlank() ? "The house" : author)));
         List<String> out = new ArrayList<>();
         for (String page : pages) {
-            out.add(StringFormatter.formatHex(page));
+            out.add(Messages.page(id, out.size() + 1, page));
         }
         meta.setPages(out);
         item.setItemMeta(meta);

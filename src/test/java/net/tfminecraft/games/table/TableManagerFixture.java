@@ -156,7 +156,18 @@ abstract class TableManagerFixture {
         when(game.allowStake(any(), any())).thenCallRealMethod();
         games = track(mockStatic(GamesRegistry.class));
         games.when(() -> GamesRegistry.of("freeplay")).thenReturn(game);
-        messages = track(mockStatic(Messages.class, call -> call.getArgument(0)));
+        messages = track(mockStatic(Messages.class, call -> {
+            if (call.getMethod().getName().equals("refuse")) {
+                call.getArgument(0, org.bukkit.entity.Player.class).sendMessage(call.getArgument(1, String.class));
+                return null;
+            }
+            if (call.getMethod().getName().equals("reportReload")) {
+                call.getArgument(0, org.bukkit.command.CommandSender.class).sendMessage(
+                        call.getArgument(1, Boolean.class) ? "reload.success" : "reload.failed");
+                return null;
+            }
+            return call.getArgument(0);
+        }));
     }
 
     @AfterEach final void tearDownTableManager() {

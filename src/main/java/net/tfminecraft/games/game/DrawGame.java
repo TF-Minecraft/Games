@@ -1,5 +1,6 @@
 package net.tfminecraft.games.game;
 
+import net.tfminecraft.games.Chat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -81,7 +82,7 @@ public final class DrawGame implements Game, LiveCardReturns {
         List<Player> online = seatedOnline(table);
         if (online.size() < 2) {
             for (Player player : online) {
-                player.sendMessage(Messages.get("draw.need_players"));
+                Chat.send(player, Messages.get("draw.need_players"));
             }
             TableManager.get().endSession(table);
             return;
@@ -132,7 +133,7 @@ public final class DrawGame implements Game, LiveCardReturns {
                 return;
             }
             street.drawn.add(id);
-            player.sendMessage(Messages.get("draw.stood"));
+            Chat.send(player, Messages.get("draw.stood"));
             nextDrawActor(table, street, SeatOrder.after(table, id));
             return;
         }
@@ -144,16 +145,16 @@ public final class DrawGame implements Game, LiveCardReturns {
         switch (word) {
             case "check" -> {
                 if (contrib < street.currentBet) {
-                    player.sendMessage(Messages.get("draw.cannot_check"));
+                    Chat.send(player, Messages.get("draw.cannot_check"));
                     return;
                 }
-                player.sendMessage(Messages.get("draw.checked"));
+                Chat.send(player, Messages.get("draw.checked"));
             }
             case "call" -> {
                 if (contrib < street.currentBet) {
                     // Calling short is only an all in: chips still in pockets have to go down first.
                     if (!WagerEngine.get().allIn(table, player)) {
-                        player.sendMessage(Messages.get("draw.need_call",
+                        Chat.send(player, Messages.get("draw.need_call",
                                 "n", String.valueOf(street.currentBet - contrib)));
                         return;
                     }
@@ -161,22 +162,22 @@ public final class DrawGame implements Game, LiveCardReturns {
                 } else {
                     street.capped.remove(id);
                 }
-                player.sendMessage(Messages.get("draw.called"));
+                Chat.send(player, Messages.get("draw.called"));
             }
             case "raise" -> {
                 if (contrib <= street.currentBet) {
-                    player.sendMessage(Messages.get("draw.need_chips"));
+                    Chat.send(player, Messages.get("draw.need_chips"));
                     return;
                 }
                 street.currentBet = contrib;
                 street.acted.clear();
                 street.capped.remove(id);
-                player.sendMessage(Messages.get("draw.raised", "n", String.valueOf(street.currentBet)));
+                Chat.send(player, Messages.get("draw.raised", "n", String.valueOf(street.currentBet)));
             }
             case "fold" -> {
                 street.folded.add(id);
                 TableManager.get().muckPlayer(table, id);
-                player.sendMessage(Messages.get("draw.folded"));
+                Chat.send(player, Messages.get("draw.folded"));
             }
             default -> {
                 return;
@@ -200,7 +201,7 @@ public final class DrawGame implements Game, LiveCardReturns {
             }
             street.pendingDraw = null;
             street.drawn.add(id);
-            player.sendMessage(Messages.get("draw.drew", "n", String.valueOf(count)));
+            Chat.send(player, Messages.get("draw.drew", "n", String.valueOf(count)));
             nextDrawActor(table, street, SeatOrder.after(table, id));
         });
     }
@@ -674,7 +675,7 @@ public final class DrawGame implements Game, LiveCardReturns {
 
     private static void tellSeated(Table table, String message) {
         for (Player player : seatedOnline(table)) {
-            player.sendMessage(message);
+            Chat.send(player, message);
         }
     }
 }
