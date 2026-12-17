@@ -438,8 +438,8 @@ class CommandManagerTest {
             HelpBook poker = mock(HelpBook.class);
             Cache.helpBooks.put("index", index);
             Cache.helpBooks.put("poker", poker);
-            run("help"); verify(index).openFor(player, "index");
-            run("help", "POKER"); verify(poker).openFor(player, "poker");
+            run("help"); verify(index).openFor(player);
+            run("help", "POKER"); verify(poker).openFor(player);
             run("help", "rules"); verify(player, times(2)).sendMessage("help.unknown");
             assertEquals(List.of("poker"), commands.onTabComplete(player, command, "games", new String[] {"help", ""}));
         } finally { Cache.helpBooks.clear(); Cache.helpBooks.putAll(saved); }

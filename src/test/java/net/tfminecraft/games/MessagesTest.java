@@ -72,6 +72,36 @@ class MessagesTest {
     }
 
     @Test
+    void failedReloadKeepsTheWholeBookAndCustomHex() throws Exception {
+        var books = net.tfminecraft.games.cache.Cache.helpBooks;
+        var before = new java.util.LinkedHashMap<>(books);
+        try {
+            var loader = new net.tfminecraft.games.loader.HelpLoader();
+            Path help = directory.resolve("help.yml");
+            Path messages = directory.resolve("messages.yml");
+            Files.writeString(help, "poker:\n  pages: ['#123456Custom', 'Original']\n");
+            Files.writeString(messages, "books:\n  poker:\n    title: First\n");
+            assertTrue(Messages.load(Games.plugin));
+            assertTrue(loader.loadSafe(help.toFile()));
+            var original = books.get("poker");
+            assertEquals("First", original.title());
+            assertEquals("\u00a7x\u00a71\u00a72\u00a73\u00a74\u00a75\u00a76Custom", original.pages().getFirst());
+            Files.writeString(messages, "books:\n  poker:\n    title: Second\n    page-2: Changed\n");
+            Files.writeString(help, "broken: [");
+            assertTrue(Messages.load(Games.plugin));
+            assertFalse(loader.loadSafe(help.toFile()));
+            assertSame(original, books.get("poker"));
+            assertEquals("First", books.get("poker").title());
+            assertTrue(books.get("poker").pages().getLast().endsWith("Original"));
+            Files.writeString(messages, "broken: [");
+            assertFalse(Messages.load(Games.plugin));
+        } finally {
+            books.clear();
+            books.putAll(before);
+        }
+    }
+
+    @Test
     void shippedKeysMatchUsesAndOldFilesRemainValid() throws Exception {
         var resources = Path.of("src/main/resources");
         var yaml = YamlConfiguration.loadConfiguration(resources.resolve("messages.yml").toFile());

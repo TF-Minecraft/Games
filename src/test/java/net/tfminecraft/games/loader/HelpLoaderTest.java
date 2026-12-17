@@ -71,8 +71,8 @@ class HelpLoaderTest {
         HelpBook poker = Cache.helpBook("POKER");
         assertEquals("House Poker", poker.title());
         assertEquals("Dealer", poker.author());
-        assertEquals(List.of("First line\nSecond line", "Next page"), poker.pages());
-        assertEquals(new HelpBook("Blackjack", "The house", List.of("Basics")), Cache.helpBook("blackjack"));
+        assertEquals(List.of("First line\nSecond line", "Next page"), poker.pages().stream().map(org.bukkit.ChatColor::stripColor).toList());
+        assertEquals(HelpBook.render("blackjack", "Blackjack", "The house", List.of("Basics")), Cache.helpBook("blackjack"));
         assertNull(Cache.helpBook("NoPages"));
         assertNull(Cache.helpBook(null));
         verify(logger).warning("[Games] Help book 'NoPages' has no pages.");
@@ -83,7 +83,7 @@ class HelpLoaderTest {
         assertTrue(loader.loadSafe(yaml("old: {pages: [Old]}\n")));
         assertTrue(loader.loadSafe(yaml("new: {pages: [New]}\n")));
         assertNull(Cache.helpBook("old"));
-        assertEquals(List.of("New"), Cache.helpBook("new").pages());
+        assertEquals(List.of("New"), Cache.helpBook("new").pages().stream().map(org.bukkit.ChatColor::stripColor).toList());
         assertTrue(loader.loadSafe(yaml("empty: {}\nignored: scalar\n")));
         assertTrue(Cache.helpBooks.isEmpty());
         verify(logger).warning("[Games] Help book 'empty' has no pages.");
@@ -113,7 +113,7 @@ class HelpLoaderTest {
         Player player = mock(Player.class);
         Location at = new Location(null, 1, 2, 3);
         when(player.getLocation()).thenReturn(at);
-        Cache.helpBook("poker").openFor(player, "poker");
+        Cache.helpBook("poker").openFor(player);
         ArgumentCaptor<ItemStack> opened = ArgumentCaptor.forClass(ItemStack.class);
         verify(player).openBook(opened.capture());
         ItemStack book = opened.getValue();
@@ -135,8 +135,8 @@ class HelpLoaderTest {
                 """)));
         Player player = mock(Player.class);
         when(player.getLocation()).thenReturn(new Location(null, 0, 0, 0));
-        Cache.helpBook("blank").openFor(player, "blank");
-        Cache.helpBook("long").openFor(player, "long");
+        Cache.helpBook("blank").openFor(player);
+        Cache.helpBook("long").openFor(player);
         ArgumentCaptor<ItemStack> opened = ArgumentCaptor.forClass(ItemStack.class);
         verify(player, times(2)).openBook(opened.capture());
         BookMeta blank = (BookMeta) opened.getAllValues().getFirst().getItemMeta();

@@ -15,13 +15,16 @@ public final class Messages {
 
     private Messages() {}
 
-    static void load(Games plugin) {
+    static boolean load(Games plugin) {
         if (owner == plugin) {
             config.reload();
         } else {
             config = PluginMessages.load(plugin);
             owner = plugin;
+            return true;
         }
+        // On a read error TLibs retained the previous overrides. Keep their original book too.
+        return config.problems().stream().noneMatch(problem -> problem.startsWith("messages.yml cannot be read"));
     }
 
     public static void reportReload(CommandSender sender, boolean ok) {
@@ -71,6 +74,7 @@ public final class Messages {
 
     public static String page(String id, int number, String original) {
         String text = original.replace("#6b3f1d&l", "<header>")
+                .replace("#6b3f1d", "<accent>")
                 .replace("#232323", "</header><text>").replace("#7a2f2f", "</header><error>");
         Message source = config.text(text, MessageType.INFO).onLightBackground();
         if (number > pages(id)) {

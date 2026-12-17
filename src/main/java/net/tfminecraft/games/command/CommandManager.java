@@ -131,7 +131,7 @@ public class CommandManager implements CommandExecutor, TabCompleter {
             Chat.send(player, Messages.get("help.unknown", "games", helpIds()));
             return true;
         }
-        book.openFor(player, id.toLowerCase(java.util.Locale.ROOT));
+        book.openFor(player);
         return true;
     }
 
