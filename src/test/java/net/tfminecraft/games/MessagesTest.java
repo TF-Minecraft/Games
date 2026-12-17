@@ -55,13 +55,19 @@ class MessagesTest {
         assertEquals("\u00a7aCustom <red>Alice", Messages.get("poker.action_called", "name", "<red>Alice"));
         assertEquals("", Messages.get("poker.action_folded"));
         assertTrue(Messages.get("poker.allin_notice").contains("betting turns"));
+        try (var sent = SentMessages.record()) {
+            Messages.reportReload(mock(org.bukkit.entity.Player.class), true);
+            assertTrue(sent.all().getFirst().message().plain().contains("warnings"));
+        }
         Files.writeString(file, "broken: [");
         Messages.load(Games.plugin);
         assertEquals("", Messages.get("poker.action_folded"));
         try (var sent = SentMessages.record()) {
             var staff = mock(org.bukkit.entity.Player.class);
             Messages.reportReload(staff, true);
-            assertTrue(sent.all().getFirst().message().plain().contains("failed"));
+            assertTrue(sent.all().getFirst().message().plain().contains("warnings"));
+            Messages.reportReload(staff, false);
+            assertTrue(sent.all().getLast().message().plain().contains("failed"));
         }
     }
 

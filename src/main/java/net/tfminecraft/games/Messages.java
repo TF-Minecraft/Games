@@ -25,7 +25,8 @@ public final class Messages {
     }
 
     public static void reportReload(CommandSender sender, boolean ok) {
-        config.get(ok && config.problems().isEmpty() ? "reload.success" : "reload.failed",
+        String key = !ok ? "reload.failed" : config.problems().isEmpty() ? "reload.success" : "reload.problems";
+        config.get(key,
                 MessageType.STAFF, Arg.text("prefix", "")).on(Channel.CHAT).send(sender);
     }
 

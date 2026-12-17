@@ -1,4 +1,5 @@
 reload:
+  problems: { type: staff, prefix: "", text: "[{plugin}] <warning>Check the console for message file warnings. Some changes may not have loaded.</warning>" }
   success: { type: staff, prefix: "", text: "[{plugin}] Configs reloaded." }
   failed: { type: staff, prefix: "", text: "[{plugin}] <error>Reload failed - check console.</error>" }
 
