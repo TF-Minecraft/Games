@@ -1,5 +1,6 @@
 package net.tfminecraft.games.command;
 
+import net.tfminecraft.games.Chat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -26,14 +27,14 @@ final class PokerCommands {
         TableManager manager = TableManager.get();
         Table table = manager.tableNearby(player);
         if (table == null || !"poker".equalsIgnoreCase(table.getGameId())) {
-            player.sendMessage(Messages.get("poker.no_table"));
+            Messages.refuse(player, "poker.no_table");
             return true;
         }
         PokerTournament tournament = table.poker();
         String action = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "status";
         try {
             switch (action) {
-                case "status" -> player.sendMessage(Messages.get("poker.settings",
+                case "status" -> Chat.send(player, Messages.get("poker.settings",
                         "buyin", String.valueOf(tournament.buyIn()),
                         "chips", String.valueOf(tournament.startingChips()),
                         "rebuys", String.valueOf(tournament.maxRebuys()),
@@ -42,66 +43,66 @@ final class PokerCommands {
                 case "buyin", "rebuy" -> {
                     if (table.live() || table.isPaying() || !tournament.canBuy(player.getUniqueId())
                             || (!tournament.registered(player.getUniqueId()) && table.actives().size() >= 100)) {
-                        player.sendMessage(Messages.get("poker.buyin_refused"));
+                        Chat.send(player, Messages.get("poker.buyin_refused"));
                         return true;
                     }
                     TxResult result = WagerEngine.get().begin(table, "tournament buy in")
                             .move(Accounts.coins(table, player), Accounts.bucket(table, player.getUniqueId()),
                                     tournament.buyIn()).commit();
                     if (!result.ok()) {
-                        player.sendMessage(Messages.get(result.messageKey()));
+                        Chat.send(player, Messages.get(result.messageKey()));
                         return true;
                     }
                     tournament.buy(player.getUniqueId());
                     table.actives().add(player.getUniqueId());
                     GamesRegistry.of("poker").onTableReady(table);
-                    player.sendMessage(Messages.get("poker.bought", "n", String.valueOf(tournament.startingChips())));
+                    Chat.send(player, Messages.get("poker.bought", "n", String.valueOf(tournament.startingChips())));
                 }
                 case "bet" -> {
                     if (args.length != 3 || !((PokerGame) GamesRegistry.of("poker"))
                             .betChips(table, player, Integer.parseInt(args[2]))) {
-                        player.sendMessage(Messages.get("poker.chip_bet_refused"));
+                        Chat.send(player, Messages.get("poker.chip_bet_refused"));
                         return true;
                     }
                 }
                 case "start" -> {
                     if (args.length != 2 || !manager.canEditHouse(player, table)
                             || !GamesRegistry.of("poker").tryClaimDealer(table, player) || !table.live()) {
-                        player.sendMessage(Messages.get("poker.start_refused"));
+                        Chat.send(player, Messages.get("poker.start_refused"));
                         return true;
                     }
-                    player.sendMessage(Messages.get("session.started"));
+                    Chat.send(player, Messages.get("session.started"));
                 }
                 case "configure" -> {
                     if (!manager.canEditHouse(player, table) || table.live() || table.isPaying()
                             || WagerEngine.get().total(table) > 0 || args.length != 7) {
-                        player.sendMessage(Messages.get("poker.configure_refused"));
+                        Chat.send(player, Messages.get("poker.configure_refused"));
                         return true;
                     }
                     tournament.configure(Integer.parseInt(args[2]), Integer.parseInt(args[3]),
                             Integer.parseInt(args[4]), Integer.parseInt(args[5]), Integer.parseInt(args[6]));
-                    player.sendMessage(Messages.get("place.options_saved"));
+                    Chat.send(player, Messages.get("place.options_saved"));
                 }
                 case "kick" -> {
                     if (!manager.canEditHouse(player, table) || table.live() || table.isPaying()
                             || !tournament.enabled() || args.length != 3) {
-                        player.sendMessage(Messages.get("poker.kick_refused"));
+                        Chat.send(player, Messages.get("poker.kick_refused"));
                         return true;
                     }
                     Player target = Bukkit.getPlayerExact(args[2]);
                     if (target == null || !tournament.registered(target.getUniqueId())) {
-                        player.sendMessage(Messages.get("admin.unknown_player", "name", args[2]));
+                        Chat.send(player, Messages.get("admin.unknown_player", "name", args[2]));
                         return true;
                     }
                     GamesRegistry.of("poker").onLeave(table, target);
-                    target.sendMessage(Messages.get("poker.kicked"));
+                    Chat.send(target, Messages.get("poker.kicked"));
                 }
                 case "finish" -> {
                     List<UUID> remaining = table.actives().stream()
                             .filter(id -> tournament.stack(id) > 0).toList();
                     if (!manager.canEditHouse(player, table) || table.live() || table.isPaying()
                             || !tournament.started() || remaining.size() != 1) {
-                        player.sendMessage(Messages.get("poker.finish_refused"));
+                        Chat.send(player, Messages.get("poker.finish_refused"));
                         return true;
                     }
                     UUID winner = remaining.getFirst();
@@ -110,19 +111,19 @@ final class PokerCommands {
                     WagerEngine.get().announceWins(table, "poker");
                     if (WagerEngine.get().felt(table) > 0) {
                         manager.flushPiles(table, flights, null);
-                        player.sendMessage(Messages.get("poker.prize_pending"));
+                        Chat.send(player, Messages.get("poker.prize_pending"));
                         return true;
                     }
                     tournament.reset();
                     table.roundMoney().clear();
                     table.actives().clear();
                     manager.flushPiles(table, flights, () -> manager.refreshLabel(table));
-                    player.sendMessage(Messages.get("poker.win", "name", RpNames.of(winner)));
+                    Chat.send(player, Messages.get("poker.win", "name", RpNames.of(winner)));
                 }
-                default -> player.sendMessage(Messages.get("poker.usage"));
+                default -> Chat.send(player, Messages.get("poker.usage"));
             }
         } catch (IllegalArgumentException ex) {
-            player.sendMessage(Messages.get("poker.usage"));
+            Chat.send(player, Messages.get("poker.usage"));
             return true;
         }
         manager.persistHouseChange(table);

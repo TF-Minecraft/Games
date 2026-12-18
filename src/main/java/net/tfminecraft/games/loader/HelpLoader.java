@@ -2,6 +2,7 @@ package net.tfminecraft.games.loader;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 
@@ -34,7 +35,7 @@ public final class HelpLoader implements LoaderInterface {
             return false;
         }
 
-        Cache.helpBooks.clear();
+        var books = new LinkedHashMap<String, HelpBook>();
         for (String id : config.getKeys(false)) {
             ConfigurationSection section = config.getConfigurationSection(id);
             if (section == null) {
@@ -46,10 +47,12 @@ public final class HelpLoader implements LoaderInterface {
                 continue;
             }
             String key = id.toLowerCase(Locale.ROOT);
-            Cache.helpBooks.put(key, new HelpBook(section.getString("title", id),
+            books.put(key, HelpBook.render(key, section.getString("title", id),
                     section.getString("author", "The house"), pages));
         }
-        if (Cache.helpBooks.isEmpty()) {
+        Cache.helpBooks.clear();
+        Cache.helpBooks.putAll(books);
+        if (books.isEmpty()) {
             Games.plugin.getLogger().warning("[Games] help.yml had no usable books.");
         }
         return true;

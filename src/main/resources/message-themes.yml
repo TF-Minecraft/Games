@@ -1,0 +1,9 @@
+themes:
+  cards:
+    colour: "#FFFFFF"
+    tags:
+      cerrith: { colour: "#55FF55" }
+      seithr: { colour: "#FFFFFF" }
+      oseni: { colour: "#FFAA00" }
+      mitlan: { colour: "#5555FF" }
+      unknown: { colour: "#AAAAAA" }

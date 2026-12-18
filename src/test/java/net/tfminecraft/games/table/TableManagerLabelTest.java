@@ -86,7 +86,7 @@ class TableManagerLabelTest extends TableManagerFixture {
         table.setMinBet(10);
         table.setMaxBet(100);
         assertEquals("label.title[name, Blackjack]\nlabel.shuffle_shoe\nlabel.owner[name, Card Guild]"
-                + "\nlabel.dealer[name, Auto]\nlabel.limits[min, 10, max, 100]", shown(table));
+                + "\nlabel.dealer[name, label.automatic]\nlabel.limits[min, 10, max, 100]", shown(table));
         table.setShufflePolicy(ShufflePolicy.ROUND);
         table.setDealerId(player.getUniqueId());
         assertEquals("label.title[name, Blackjack]\nlabel.shuffle_round\nlabel.owner[name, Card Guild]"

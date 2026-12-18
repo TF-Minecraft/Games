@@ -14,12 +14,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 class CardNamesTest {
     @ParameterizedTest
     @CsvSource({
-            "CeRrItH, #55ff55Cerrith, 5635925",
-            "SEITHR, #ffffffSeithr, 16777215",
-            "Oseni, #ffaa00Oseni, 16755200",
-            "MITLAN, #5555ffMitlan, 5592575",
-            "unknown, #aaaaaaUnknown, 11184810",
-            "x, #aaaaaaX, 11184810"
+            "CeRrItH, \u00a7aCerrith, 5635925",
+            "SEITHR, \u00a7fSeithr, 16777215",
+            "Oseni, \u00a76Oseni, 16755200",
+            "MITLAN, \u00a79Mitlan, 5592575",
+            "unknown, \u00a77Unknown, 11184810",
+            "x, \u00a77X, 11184810"
     })
     void mapsSuitsToNamesAndMatchingDustColors(String suit, String label, int rgb) {
         assertEquals(label, CardNames.suitLabel(suit));
@@ -30,22 +30,22 @@ class CardNamesTest {
     @NullAndEmptySource
     @ValueSource(strings = {" ", "\t"})
     void missingSuitsHaveUnknownLabelsAndGrayDust(String suit) {
-        assertEquals("#aaaaaaUnknown", CardNames.suitLabel(suit));
+        assertEquals("\u00a77Unknown", CardNames.suitLabel(suit));
         assertEquals(Color.fromRGB(0xaaaaaa), CardNames.suitDust(card(suit, 2, false)));
     }
 
     @ParameterizedTest
     @CsvSource({"1, Ace", "11, Jack", "12, Queen", "13, King", "2, 2", "10, 10", "0, 0", "-1, -1"})
     void labelsFaceAndNumericRanks(int rank, String label) {
-        assertEquals("#ffffff" + label, CardNames.rankLabel(card("cerrith", rank, false)));
+        assertEquals("\u00a7f" + label, CardNames.rankLabel(card("cerrith", rank, false)));
     }
 
     @Test
     void missingCardsAndJokersHaveSpecialLabelsAndNeutralDust() {
-        assertEquals("#ffffff?", CardNames.rankLabel(null));
+        assertEquals("\u00a7f?", CardNames.rankLabel(null));
         assertEquals(Color.fromRGB(0xaaaaaa), CardNames.suitDust(null));
         Card joker = card("cerrith", 13, true);
-        assertEquals("#ffffffJoker", CardNames.rankLabel(joker));
+        assertEquals("\u00a7fJoker", CardNames.rankLabel(joker));
         assertEquals(Color.fromRGB(0xaaaaaa), CardNames.suitDust(joker));
     }
 
@@ -54,8 +54,8 @@ class CardNamesTest {
         Locale previous = Locale.getDefault();
         try {
             Locale.setDefault(Locale.forLanguageTag("tr-TR"));
-            assertEquals("#5555ffMitlan", CardNames.suitLabel("MITLAN"));
-            assertEquals("#aaaaaaWinter", CardNames.suitLabel("WINTER"));
+            assertEquals("\u00a79Mitlan", CardNames.suitLabel("MITLAN"));
+            assertEquals("\u00a77Winter", CardNames.suitLabel("WINTER"));
             assertEquals(Color.fromRGB(0x5555ff), CardNames.suitDust(card("MITLAN", 1, false)));
         } finally {
             Locale.setDefault(previous);

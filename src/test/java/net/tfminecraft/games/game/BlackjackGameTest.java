@@ -833,9 +833,11 @@ class BlackjackGameTest {
         table.setDealerId(null);
         assertTrue(game.tryClaimDealer(table, player));
         assertEquals(player.getUniqueId(), table.dealerId());
-        assertTrue(game.tryClaimDealer(table, dealer));
-        assertEquals(player.getUniqueId(), table.dealerId());
-        assertMessage(dealer, "dealer.taken");
+        try (var sent = net.tfminecraft.tlibs.feedback.SentMessages.record()) {
+            assertTrue(game.tryClaimDealer(table, dealer));
+            assertEquals(player.getUniqueId(), table.dealerId());
+            sent.assertSent(dealer, net.tfminecraft.tlibs.feedback.MessageType.INFO, "Someone else is already the dealer.");
+        }
         assertTrue(game.tryClaimDealer(table, player));
         assertNull(table.dealerId());
         verify(manager, times(2)).persistHouseChange(table);
@@ -1575,7 +1577,7 @@ class BlackjackGameTest {
     void dealerTurnLabelKeepsTheOutstandingBoxAndActionVisible() {
         configure(false, 4, false, 5);
         try (MockedStatic<Messages> messages = mockStatic(Messages.class, CALLS_REAL_METHODS)) {
-            messages.when(() -> Messages.get("label.turn", "name", "Dealer")).thenReturn("Dealer's turn");
+            messages.when(() -> Messages.get("label.turn", "name", Messages.get("label.house_dealer"))).thenReturn("Dealer's turn");
             messages.when(() -> Messages.get("label.box", "name", player.getName(), "stake", "20"))
                     .thenReturn("Box: 20");
             messages.when(() -> Messages.get("label.action", "total", "20")).thenReturn("Action: 20");

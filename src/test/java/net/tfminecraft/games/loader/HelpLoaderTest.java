@@ -71,8 +71,8 @@ class HelpLoaderTest {
         HelpBook poker = Cache.helpBook("POKER");
         assertEquals("House Poker", poker.title());
         assertEquals("Dealer", poker.author());
-        assertEquals(List.of("First line\nSecond line", "Next page"), poker.pages());
-        assertEquals(new HelpBook("Blackjack", "The house", List.of("Basics")), Cache.helpBook("blackjack"));
+        assertEquals(List.of("First line\nSecond line", "Next page"), poker.pages().stream().map(org.bukkit.ChatColor::stripColor).toList());
+        assertEquals(HelpBook.render("blackjack", "Blackjack", "The house", List.of("Basics")), Cache.helpBook("blackjack"));
         assertNull(Cache.helpBook("NoPages"));
         assertNull(Cache.helpBook(null));
         verify(logger).warning("[Games] Help book 'NoPages' has no pages.");
@@ -83,7 +83,7 @@ class HelpLoaderTest {
         assertTrue(loader.loadSafe(yaml("old: {pages: [Old]}\n")));
         assertTrue(loader.loadSafe(yaml("new: {pages: [New]}\n")));
         assertNull(Cache.helpBook("old"));
-        assertEquals(List.of("New"), Cache.helpBook("new").pages());
+        assertEquals(List.of("New"), Cache.helpBook("new").pages().stream().map(org.bukkit.ChatColor::stripColor).toList());
         assertTrue(loader.loadSafe(yaml("empty: {}\nignored: scalar\n")));
         assertTrue(Cache.helpBooks.isEmpty());
         verify(logger).warning("[Games] Help book 'empty' has no pages.");
@@ -121,7 +121,7 @@ class HelpLoaderTest {
         BookMeta meta = (BookMeta) book.getItemMeta();
         assertEquals("§aPoker", meta.getTitle());
         assertEquals("§bDealer", meta.getAuthor());
-        assertEquals(List.of("§cFirst page", "Second page"), meta.getPages());
+        assertEquals(List.of("§cFirst page", "\u00a7x\u00a74\u00a70\u00a74\u00a70\u00a74\u00a70Second page"), meta.getPages());
         verify(player).playSound(at, Sound.ITEM_BOOK_PAGE_TURN, 1f, 1f);
         verify(player, never()).getInventory();
     }

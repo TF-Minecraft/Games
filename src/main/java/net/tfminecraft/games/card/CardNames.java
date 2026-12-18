@@ -4,8 +4,10 @@ import java.util.Locale;
 
 import org.bukkit.Color;
 
+import net.tfminecraft.games.Messages;
+
 /**
- * Suit colors match Magic {@code elements.yml}. Rank names are catalog ranks (ace is 1).
+ * Suit dust matches the cards theme. Rank names are catalog ranks (ace is 1).
  */
 public final class CardNames {
 
@@ -13,32 +15,31 @@ public final class CardNames {
 
     public static String suitLabel(String suit) {
         if (suit == null || suit.isBlank()) {
-            return "#aaaaaaUnknown";
+            return Messages.get("card.unknown_suit");
         }
         return switch (suit.toLowerCase(Locale.ROOT)) {
-            case "cerrith" -> "#55ff55Cerrith";
-            case "seithr" -> "#ffffffSeithr";
-            case "oseni" -> "#ffaa00Oseni";
-            case "mitlan" -> "#5555ffMitlan";
-            default -> "#aaaaaa" + capitalize(suit);
+            case "cerrith" -> Messages.get("card.cerrith");
+            case "seithr" -> Messages.get("card.seithr");
+            case "oseni" -> Messages.get("card.oseni");
+            case "mitlan" -> Messages.get("card.mitlan");
+            default -> Messages.get("card.other_suit", "value", capitalize(suit));
         };
     }
 
     public static String rankLabel(Card card) {
         if (card == null) {
-            return "#ffffff?";
+            return Messages.get("card.unknown_rank");
         }
         if (card.isJoker()) {
-            return "#ffffffJoker";
+            return Messages.get("card.joker");
         }
-        String name = switch (card.getRank()) {
-            case 1 -> "Ace";
-            case 11 -> "Jack";
-            case 12 -> "Queen";
-            case 13 -> "King";
-            default -> String.valueOf(card.getRank());
+        return switch (card.getRank()) {
+            case 1 -> Messages.get("card.ace");
+            case 11 -> Messages.get("card.jack");
+            case 12 -> Messages.get("card.queen");
+            case 13 -> Messages.get("card.king");
+            default -> Messages.get("card.number", "n", String.valueOf(card.getRank()));
         };
-        return "#ffffff" + name;
     }
 
     public static Color suitDust(Card card) {

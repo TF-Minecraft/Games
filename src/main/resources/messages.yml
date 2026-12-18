@@ -1,289 +1,382 @@
 reload:
-  success: "#55ff55[Games] Configs reloaded."
-  failed: "#ff5555[Games] Reload failed - check console."
+  problems: { type: staff, prefix: "", text: "[{plugin}] <warning>Check the console for message file warnings. Some changes may not have loaded.</warning>" }
+  success: { type: staff, prefix: "", text: "[{plugin}] Configs reloaded." }
+  failed: { type: staff, prefix: "", text: "[{plugin}] <error>Reload failed - check console.</error>" }
 
 admin:
-  no_permission: "#ff5555You do not have permission to use this command."
-  usage: "#aaaaaaUsage: /games reload #555555| #aaaaaa/games deck test [set] #555555| #aaaaaa/games display test #555555| #aaaaaa/games place [poker|draw|blackjack|freeplay] #555555| #aaaaaa/games payout [player] #555555| #aaaaaa/games session start #555555| #aaaaaa/games session stop #555555| #aaaaaa/games deal [n] #555555| #aaaaaa/games deal table <board|dealer> [n] [back] #555555| #aaaaaa/games bet min <n> #555555| #aaaaaa/games bet max <n> #555555| #aaaaaa/games bet open #555555| #aaaaaa/games bet close #555555| #aaaaaa/games bet hit #555555| #aaaaaa/games bet stand #555555| #aaaaaa/games bet double #555555| #aaaaaa/games bet split"
-  unknown_player: "#ff5555Unknown or offline player: {name}"
+  no_permission: { type: error, sound: none, text: "You do not have permission to use this command." }
+  usage: { type: usage, text: "Usage: /games reload <sep>|</sep> /games deck test [set] <sep>|</sep> /games display test <sep>|</sep> /games place [poker|draw|blackjack|freeplay] <sep>|</sep> /games payout [player] <sep>|</sep> /games session start <sep>|</sep> /games session stop <sep>|</sep> /games deal [n] <sep>|</sep> /games deal table <board|dealer> [n] [back] <sep>|</sep> /games bet min <n> <sep>|</sep> /games bet max <n> <sep>|</sep> /games bet open <sep>|</sep> /games bet close <sep>|</sep> /games bet hit <sep>|</sep> /games bet stand <sep>|</sep> /games bet double <sep>|</sep> /games bet split" }
+  unknown_player: { type: error, sound: none, text: "Unknown or offline player: <val>{name}</val>" }
 
 help:
-  hint: "#aaaaaaNew here? Type #55ff55/games help #aaaaaafor the rules."
-  player_only: "#ff5555Only players can read the rule books."
-  unknown: "#ff5555No book for that. Try: {games}"
+  hint: { type: info, text: "New here? Type <accent>/games help</accent> for the rules." }
+  player_only: { type: error, sound: none, text: "Only players can read the rule books." }
+  unknown: { type: error, sound: none, text: "No book for that. Try: <val>{games}</val>" }
 
 deck:
-  usage: "#aaaaaaUsage: /games deck test [set]"
-  unknown_set: "#ff5555Unknown or empty card set: {set}"
-  shuffled: "#55ff55Shuffled {set}: {count} cards."
-  drawn: "#aaaaaaDrew {drawn}, jokers {jokers}, remaining {remaining}."
-  empty_ok: "#55ff55Empty shoe draw returned nothing."
-  empty_failed: "#ff5555Empty shoe still yielded a card."
-  discarded: "#55ff55Discarded last card. Discard {discarded}, remaining {remaining}."
-  recycled: "#55ff55Recycled discard into the shoe. Remaining {remaining}, discard {discarded}."
+  usage: { type: usage, text: "Usage: /games deck test [set]" }
+  unknown_set: { type: error, sound: none, text: "Unknown or empty card set: <val>{set}</val>" }
+  shuffled: { type: success, text: "Shuffled <val>{set}</val>: <val>{count}</val> cards." }
+  drawn: { type: info, text: "Drew <val>{drawn}</val>, jokers <val>{jokers}</val>, remaining <val>{remaining}</val>." }
+  empty_ok: { type: success, text: "Empty shoe draw returned nothing." }
+  empty_failed: { type: error, sound: none, text: "Empty shoe still yielded a card." }
+  discarded: { type: success, text: "Discarded last card. Discard <val>{discarded}</val>, remaining <val>{remaining}</val>." }
+  recycled: { type: success, text: "Recycled discard into the shoe. Remaining <val>{remaining}</val>, discard <val>{discarded}</val>." }
 
 deal:
-  usage: "#aaaaaaUsage: /games deal [n]"
-  done: "#55ff55Dealing {count} card(s)."
-  table_usage: "#aaaaaaUsage: /games deal table <board|dealer> [n] [back]"
-  table_done: "#55ff55Dealing {count} to {pile}."
+  usage: { type: usage, text: "Usage: /games deal [n]" }
+  done: { type: success, text: "Dealing <val>{count}</val> card(s)." }
+  table_usage: { type: usage, text: "Usage: /games deal table <board|dealer> [n] [back]" }
+  table_done: { type: success, text: "Dealing <val>{count}</val> to <val>{pile}</val>." }
 
 display:
-  usage: "#aaaaaaUsage: /games display test"
-  players_only: "#ff5555Only players can test displays."
-  not_ready: "#ff5555ProtocolLib is not ready. Packet displays are disabled."
-  missing_item: "#ff5555Could not build card_back from ItemsAdder."
-  spawn_failed: "#ff5555Failed to spawn display token."
-  spawned: "#55ff55Spawned test card. You should see a face; others see the back. It slides, then despawns."
-  clicked: "#55ff55Clicked display anchor {token}."
+  usage: { type: usage, text: "Usage: /games display test" }
+  players_only: { type: error, sound: none, text: "Only players can test displays." }
+  not_ready: { type: error, sound: none, text: "ProtocolLib is not ready. Packet displays are disabled." }
+  missing_item: { type: error, sound: none, text: "Could not build card_back from ItemsAdder." }
+  spawn_failed: { type: error, sound: none, text: "Failed to spawn display token." }
+  spawned: { type: success, text: "Spawned test card. You should see a face; others see the back. It slides, then despawns." }
+  clicked: { type: success, text: "Clicked display anchor <val>{token}</val>." }
 
 place:
-  usage: "#aaaaaaUsage: /games place [poker|draw|blackjack|freeplay]"
-  players_only: "#ff5555Only players can place tables."
-  armed: "#55ff55Right-click a block within 30s to place the table. Sneak to cancel."
-  armed_admin: "#55ff55Right-click a block within 30s to place the table. No deck needed. Sneak to cancel."
-  cancelled: "#aaaaaaPlace cancelled."
-  expired: "#ff5555Place timed out."
-  need_deck: "#ff5555Hold a deck of cards to place the table."
-  need_surface: "#ff5555Place the table on the top of a solid block."
-  too_close: "#ff5555Another table is too close."
-  no_deck: "#ff5555Could not build a card shoe. Check cards.yml."
-  spawn_failed: "#ff5555Could not spawn table displays. The table was not saved."
-  done: "#55ff55Placed {game} table."
-  picked_up: "#55ff55Picked up the table."
-  pickup_denied: "#ff5555Only the table's owner or its guild leader can pick this table up."
-  pickup_live: "#ff5555Wait until the round is over before picking the table up."
-  gui_title: "Select a game"
-  gui_poker: "#55ff55Tenceur Hold'em"
-  gui_draw: "#55ff55Five-Draw"
-  gui_freeplay: "#55ff55Free play"
-  gui_blackjack: "#55ff55Blackjack"
-  options_title: "Table options"
-  options_auto: "#55ff55Auto dealer"
-  options_mint: "#ffaa00Staff mint"
-  options_on: "#55ff55On"
-  options_off: "#aaaaaaOff"
-  options_min: "#aaaaaaMin bet {n}"
-  options_max: "#aaaaaaMax bet {n}"
-  options_boxes: "#aaaaaaBoxes {n}"
-  options_boxes_open: "open"
-  options_small: "#aaaaaaSmall blind {n}"
-  options_big: "#aaaaaaBig blind {n}"
-  options_shuffle_shoe: "#aaaaaaShoe"
-  options_shuffle_round: "#aaaaaaRound"
-  options_chat: "#555555Click, then type a number in chat"
-  options_chat_min: "#aaaaaaType the min bet in chat, or cancel."
-  options_chat_max: "#aaaaaaType the max bet in chat, or cancel."
-  options_chat_boxes: "#aaaaaaType the box cap in chat (0 = open), or cancel."
-  options_chat_small: "#aaaaaaType the small blind in chat (0 = none), or cancel."
-  options_chat_big: "#aaaaaaType the big blind in chat (0 = none), or cancel."
-  options_chat_blinds: "#ff5555Big blind cannot be less than small."
-  options_chat_invalid: "#ff5555Enter a whole number, or type cancel."
-  options_chat_cancelled: "#aaaaaaCancelled."
-  options_chat_timeout: "#ff5555Timed out. Open table options again."
-  options_confirm: "#55ff55Confirm"
-  options_cancel: "#ff5555Cancel"
-  options_saved: "#55ff55Table options saved."
-  options_live: "#ff5555Wait until the round is over."
-  options_denied: "#ff5555You cannot change options at this table."
-  no_guild: "#ff5555You need a guild to place this table."
-  no_slots: "#ff5555You cannot place this table. Your guild has no table slots left ({used}/{cap})."
-  not_leader: "#ff5555Only the guild leader can place this table."
+  usage: { type: usage, text: "Usage: /games place [poker|draw|blackjack|freeplay]" }
+  players_only: { type: error, sound: none, text: "Only players can place tables." }
+  armed: { type: prompt, text: "Right-click a block within 30s to place the table. Sneak to cancel." }
+  armed_admin: { type: prompt, text: "Right-click a block within 30s to place the table. No deck needed. Sneak to cancel." }
+  cancelled: { type: info, text: "Placement cancelled." }
+  expired: { type: error, sound: none, text: "Placement timed out." }
+  need_deck: { type: error, sound: none, text: "Hold a deck of cards to place the table." }
+  need_surface: { type: info, channel: action_bar, text: "<error>Place the table on the top of a solid block.</error>" }
+  too_close: { type: info, channel: action_bar, text: "<error>Another table is too close.</error>" }
+  no_deck: { type: error, sound: none, text: "Could not build a card shoe. Check cards.yml." }
+  spawn_failed: { type: error, sound: none, text: "Could not spawn table displays. The table was not saved." }
+  done: { type: success, text: "Placed <val>{game}</val> table." }
+  picked_up: { type: success, text: "Picked up the table." }
+  pickup_denied: { type: error, sound: none, text: "Only the table's owner or its guild leader can pick this table up." }
+  pickup_live: { type: info, channel: action_bar, text: "<error>Wait until the round is over before picking the table up.</error>" }
+  gui_title: { type: info, text: "<header>Select a game</header>" }
+  gui_poker: { type: info, text: "<accent>Tenceur Hold'em</accent>" }
+  gui_draw: { type: info, text: "<accent>Five-Draw</accent>" }
+  gui_freeplay: { type: info, text: "<accent>Free play</accent>" }
+  gui_blackjack: { type: info, text: "<accent>Blackjack</accent>" }
+  options_title: { type: info, text: "<header>Table options</header>" }
+  options_auto: { type: success, text: "Auto dealer" }
+  options_mint: { type: warning, text: "Staff mint" }
+  options_on: { type: success, text: "On" }
+  options_off: { type: info, text: "Off" }
+  options_min: { type: info, text: "Min bet <val>{n}</val>" }
+  options_max: { type: info, text: "Max bet <val>{n}</val>" }
+  options_boxes: { type: info, text: "Boxes <val>{n}</val>" }
+  options_boxes_open: { type: info, text: "open" }
+  options_small: { type: info, text: "Small blind <val>{n}</val>" }
+  options_big: { type: info, text: "Big blind <val>{n}</val>" }
+  options_shuffle_shoe: { type: info, text: "Shoe" }
+  options_shuffle_round: { type: info, text: "Round" }
+  options_chat: { type: info, text: "<hint>Click, then type a number in chat</hint>" }
+  options_chat_min: { type: prompt, text: "Type the min bet in chat, or cancel." }
+  options_chat_max: { type: prompt, text: "Type the max bet in chat, or cancel." }
+  options_chat_boxes: { type: prompt, text: "Type the box cap in chat (0 = open), or cancel." }
+  options_chat_small: { type: prompt, text: "Type the small blind in chat (0 = none), or cancel." }
+  options_chat_big: { type: prompt, text: "Type the big blind in chat (0 = none), or cancel." }
+  options_chat_blinds: { type: error, sound: none, text: "The big blind cannot be less than the small blind." }
+  options_chat_invalid: { type: error, sound: none, text: "Enter a whole number, or type cancel." }
+  options_chat_cancelled: { type: info, text: "Cancelled." }
+  options_chat_timeout: { type: error, sound: none, text: "Timed out. Open table options again." }
+  options_confirm: { type: info, text: "{button}" }
+  options_cancel: { type: info, text: "{button}" }
+  options_saved: { type: success, text: "Table options saved." }
+  options_live: { type: error, sound: none, text: "Wait until the round is over." }
+  options_denied: { type: error, sound: none, text: "You cannot change options at this table." }
+  no_guild: { type: error, sound: none, text: "You need a guild to place this table." }
+  no_slots: { type: error, sound: none, text: "You cannot place this table. Your guild has no table slots left (<val>{used}</val>/<val>{cap}</val>)." }
+  not_leader: { type: error, sound: none, text: "Only the guild leader can place this table." }
 
 hand:
-  limit: "#ff5555You have reached this game's hand card limit."
-  empty: "#ff5555The shoe is empty."
-  need_empty: "#ff5555Empty your hand to draw a card."
-  busy: "#ff5555Return your cards at the other table first."
-  returned: "#aaaaaaYour cards went to the discard pile."
-  returned_selected: "#aaaaaaSelected cards went to the discard pile."
-  locked: "#ff5555The shoe is locked while a session is live."
-  shown: "#ffffff{name} #aaaaaashows {cards}."
-  best: "#ffaa00Best hand: #ffffff{name}"
-  best_cards: "#aaaaaa{cards}"
-  card: "{rank} #aaaaaaof {suit}"
-  card_join: "#aaaaaa, "
+  limit: { type: info, channel: action_bar, text: "<error>You have reached this game's hand card limit.</error>" }
+  empty: { type: info, channel: action_bar, text: "<error>The shoe is empty.</error>" }
+  need_empty: { type: error, sound: none, text: "Empty your hand to draw a card." }
+  busy: { type: error, sound: none, text: "Return your cards at the other table first." }
+  returned: { type: info, text: "Your cards went to the discard pile." }
+  returned_selected: { type: info, text: "Selected cards went to the discard pile." }
+  locked: { type: error, sound: none, text: "The shoe is locked while a session is live." }
+  shown: { type: info, text: "<val>{name}</val> shows {cards}." }
+  best: { type: warning, text: "Best hand: <val>{name}</val>" }
+  best_cards: { type: info, text: "{cards}" }
+  card: { type: info, text: "{rank} of {suit}" }
+  card_join: { type: info, text: ", " }
 
 poker:
-  action_checked: "#aaaaaa{name} checks."
-  action_called: "#aaaaaa{name} calls."
-  action_raised: "#55ff55{name} raises to {n}."
-  action_folded: "#aaaaaa{name} folds."
-  action_allin: "#ffaa00{name} goes all in."
-  allin_notice: "#ffaa00You are all in. You stay in the hand and have no more betting turns."
-  cash_allin_hint: "#aaaaaaNo spendable coins remain in your inventory. Use /deco toitem <amount> before the next hand to take coins from your pouch."
-  stake_closed: "#ff5555Stake only on your turn in this hand. Tournament chips use /games poker bet <chips>."
-  blind_failed: "#ff5555Cannot collect blinds exactly. Bring suitable coins before dealing."
-  prize_pending: "#ff5555Some prize coins remain on the table. Retry finishing before starting another tournament."
-  chip_pot: "#ffaa00Chip pot: {n}"
-  stack: "#aaaaaa{name}: {n} tournament chips"
-  no_table: "#ff5555Stand near a poker table."
-  settings: "#aaaaaaTournament: buy-in {buyin} Denars, {chips} chips, {rebuys} rebuys, ante {ante}, blinds double every {minutes} minutes (0 = fixed)."
-  buyin_refused: "#ff5555Buy in before the tournament starts; rebuy only between hands with no chips and rebuys remaining."
-  bought: "#55ff55Bought {n} tournament chips."
-  chip_bet_refused: "#ff5555Bet a positive amount within your chip stack, on your turn."
-  configure_refused: "#ff5555Only the table host can set up a tournament, and only while the table is idle and empty."
-  start_refused: "#ff5555Only the table host can deal a new hand, between hands, with two players ready and payouts complete."
-  kick_refused: "#ff5555Only the host can remove tournament players, and only between hands."
-  kicked: "#ff5555The host removed you from the tournament."
-  finish_refused: "#ff5555Only the host can finish a started tournament, between hands, once a single chip stack remains and its winnings have been paid out."
-  usage: "#aaaaaa/games poker configure <buyin Denars; 0 = cash> <chips> <rebuys> <ante chips> <blind minutes> | buyin | rebuy | bet <chips> | start | kick <player> | finish | status"
-  need_players: "#ff5555Need two seated players to deal."
-  cannot_check: "#ff5555You cannot check. Call, raise, or fold."
-  need_call: "#ff5555Put {n} more on this street to call, or use /games bet allin, or fold."
-  need_chips: "#ff5555Put chips on this street first."
-  checked: "#aaaaaaChecked."
-  called: "#aaaaaaCalled."
-  raised: "#55ff55Raised to {n}."
-  folded: "#aaaaaaFolded."
-  street_done: "#aaaaaaBetting this street is done."
-  flop: "#aaaaaaFlop."
-  turn: "#aaaaaaTurn."
-  river: "#aaaaaaRiver."
-  showdown: "#aaaaaaShowdown."
-  win: "#55ff55{name} wins the pot."
-  chop: "#55ff55{names} chop the pot."
-  win_fold: "#55ff55{name} wins. Everyone else folded."
+  action_checked: { type: info, text: "<val>{name}</val> checks." }
+  action_called: { type: info, text: "<val>{name}</val> calls." }
+  action_raised: { type: success, text: "<val>{name}</val> raises to <val>{n}</val>." }
+  action_folded: { type: info, text: "<val>{name}</val> folds." }
+  action_allin: { type: warning, text: "<val>{name}</val> goes all in." }
+  allin_notice: { type: warning, text: "You are all in. You stay in the hand and have no more betting turns." }
+  cash_allin_hint: { type: info, text: "No spendable coins remain in your inventory. Use /deco toitem <amount> before the next hand to take coins from your pouch." }
+  stake_closed: { type: error, sound: none, text: "Stake only on your turn in this hand. Tournament chips use /games poker bet <chips>." }
+  blind_failed: { type: error, sound: none, text: "Cannot collect blinds exactly. Bring suitable coins before dealing." }
+  prize_pending: { type: error, sound: none, text: "Some prize coins remain on the table. Retry finishing before starting another tournament." }
+  chip_pot: { type: warning, text: "Chip pot: <val>{n}</val>" }
+  stack: { type: info, text: "<val>{name}</val>: <val>{n}</val> tournament chips" }
+  no_table: { type: info, channel: action_bar, text: "<error>Stand near a poker table.</error>" }
+  settings: { type: info, text: "Tournament: buy-in <val>{buyin}</val> Denars, <val>{chips}</val> chips, <val>{rebuys}</val> rebuys, ante <val>{ante}</val>, blinds double every <val>{minutes}</val> minutes (0 = fixed)." }
+  buyin_refused: { type: error, sound: none, text: "Buy in before the tournament starts; rebuy only between hands with no chips and rebuys remaining." }
+  bought: { type: success, text: "Bought <val>{n}</val> tournament chips." }
+  chip_bet_refused: { type: error, sound: none, text: "Bet a positive amount within your chip stack, on your turn." }
+  configure_refused: { type: error, sound: none, text: "Only the table host can set up a tournament, and only while the table is idle and empty." }
+  start_refused: { type: error, sound: none, text: "Only the table host can deal a new hand, between hands, with two players ready and payouts complete." }
+  kick_refused: { type: error, sound: none, text: "Only the host can remove tournament players, and only between hands." }
+  kicked: { type: error, sound: none, text: "The host removed you from the tournament." }
+  finish_refused: { type: error, sound: none, text: "Only the host can finish a started tournament, between hands, once a single chip stack remains and its winnings have been paid out." }
+  usage: { type: usage, text: "/games poker configure <buyin Denars; 0 = cash> <chips> <rebuys> <ante chips> <blind minutes> | buyin | rebuy | bet <chips> | start | kick <player> | finish | status" }
+  need_players: { type: error, sound: none, text: "Need two seated players to deal." }
+  cannot_check: { type: error, sound: none, text: "You cannot check. Call, raise, or fold." }
+  need_call: { type: error, sound: none, text: "Put <val>{n}</val> more on this street to call, or use /games bet allin, or fold." }
+  need_chips: { type: error, sound: none, text: "Put chips on this street first." }
+  checked: { type: info, text: "Checked." }
+  called: { type: info, text: "Called." }
+  raised: { type: success, text: "Raised to <val>{n}</val>." }
+  folded: { type: info, text: "Folded." }
+  street_done: { type: info, text: "Betting this street is done." }
+  flop: { type: info, text: "Flop." }
+  turn: { type: info, text: "Turn." }
+  river: { type: info, text: "River." }
+  showdown: { type: info, text: "Showdown." }
+  win: { type: reward, text: "<val>{name}</val> wins the pot." }
+  chop: { type: success, text: "<val>{names}</val> chop the pot." }
+  win_fold: { type: success, text: "<val>{name}</val> wins. Everyone else folded." }
 
 draw:
-  need_players: "#ff5555Need two seated players to deal."
-  cannot_check: "#ff5555You cannot check. Call, raise, or fold."
-  need_call: "#ff5555Put {n} more on this street to call, or fold."
-  need_chips: "#ff5555Put chips on this street first."
-  checked: "#aaaaaaChecked."
-  called: "#aaaaaaCalled."
-  raised: "#55ff55Raised to {n}."
-  folded: "#aaaaaaFolded."
-  street_done: "#aaaaaaBetting this street is done."
-  stood: "#aaaaaaStood pat."
-  drew: "#aaaaaaDrew {n}."
-  showdown: "#aaaaaaShowdown."
-  win: "#55ff55{name} wins the pot."
-  chop: "#55ff55{names} chop the pot."
-  win_fold: "#55ff55{name} wins. Everyone else folded."
+  need_players: { type: error, sound: none, text: "Need two seated players to deal." }
+  cannot_check: { type: error, sound: none, text: "You cannot check. Call, raise, or fold." }
+  need_call: { type: error, sound: none, text: "Put <val>{n}</val> more on this street to call, or fold." }
+  need_chips: { type: error, sound: none, text: "Put chips on this street first." }
+  checked: { type: info, text: "Checked." }
+  called: { type: info, text: "Called." }
+  raised: { type: success, text: "Raised to <val>{n}</val>." }
+  folded: { type: info, text: "Folded." }
+  street_done: { type: info, text: "Betting this street is done." }
+  stood: { type: info, text: "Stood pat." }
+  drew: { type: info, text: "Drew <val>{n}</val>." }
+  showdown: { type: info, text: "Showdown." }
+  win: { type: reward, text: "<val>{name}</val> wins the pot." }
+  chop: { type: success, text: "<val>{names}</val> chop the pot." }
+  win_fold: { type: success, text: "<val>{name}</val> wins. Everyone else folded." }
 
 card:
-  info: "#aaaaaaCard: {suit} #aaaaaa({rank}#aaaaaa)"
+  cerrith: { type: info, theme: cards, text: "<cerrith>Cerrith</cerrith>" }
+  seithr: { type: info, theme: cards, text: "<seithr>Seithr</seithr>" }
+  oseni: { type: info, theme: cards, text: "<oseni>Oseni</oseni>" }
+  mitlan: { type: info, theme: cards, text: "<mitlan>Mitlan</mitlan>" }
+  unknown_suit: { type: info, theme: cards, text: "<unknown>Unknown</unknown>" }
+  other_suit: { type: info, theme: cards, text: "<unknown>{value}</unknown>" }
+  unknown_rank: { type: info, theme: cards, text: "?" }
+  joker: { type: info, theme: cards, text: "Joker" }
+  ace: { type: info, theme: cards, text: "Ace" }
+  jack: { type: info, theme: cards, text: "Jack" }
+  queen: { type: info, theme: cards, text: "Queen" }
+  king: { type: info, theme: cards, text: "King" }
+  number: { type: info, theme: cards, text: "{n}" }
+  info: { type: info, text: "Card: {suit} ({rank})" }
 
 wager:
-  not_whole: "#ff5555That chip is not a whole denar. Use full coins."
-  spawn_failed: "#ff5555Could not place that chip on the table."
-  players_only: "#ff5555Only players can use /wager."
-  usage: "#aaaaaaUsage: /wager #555555| #aaaaaa/wager <amount> #555555| #aaaaaa/wager accept #555555| #aaaaaa/wager decline"
-  no_table: "#ff5555You have not bought into a pot."
-  busy: "#ff5555This table is already voting on a wager."
-  need_item: "#ff5555Hold the item you want to wager."
-  use_click: "#ff5555Place coins and valued chips by right-clicking the table."
-  coins_only: "#ff5555This table only takes coins."
-  not_in_hand: "#ff5555You are not in this hand. Wait for the next one."
-  need_amount: "#ff5555Enter a whole denar amount of 1 or more."
-  no_vote: "#ff5555There is no wager to vote on."
-  not_eligible: "#ff5555You cannot vote on this wager."
-  already_voted: "#aaaaaaYou already voted."
-  proposed: "#aaaaaa{player} would like to wager {item} ({amount}x) for {denars} denars each."
-  accepted: "#55ff55The table accepted {player}'s wager."
-  place_click: "#aaaaaaRight-click the felt to place that item. You have {seconds} seconds."
-  wrong_item: "#ff5555Hold the same item you wagered."
-  place_timeout: "#ff5555You ran out of time to place that item."
-  declined: "#ff5555The table declined {player}'s wager."
-  expired: "#ff5555The wager vote expired."
-  cancelled: "#aaaaaaWager cancelled."
-  gone: "#ff5555You no longer have that item in hand."
-  committed: "#55ff55Committed {value} denars this street (need {need})."
-  folded: "#ff5555Not enough this street. Your chips from this street were returned."
-  empty: "#aaaaaaThere is nothing in the pot."
-  paying: "#ff5555The pot is already paying out."
-  paid: "#55ff55The pot went to {player}."
-  no_bet_zone: "#ff5555Too close to the shoe or house tray."
-  tray_is_funded: "#ff5555The house tray is stocked from the guild bank. Keep your own coins."
-  no_flush: "#ff5555You cannot pay the felt out by hand here. At a free play table only its owner can, between games."
+  need_players: { type: error, sound: none, text: "{reason}" }
+  not_whole: { type: error, sound: none, text: "That chip is not a whole denar. Use full coins." }
+  spawn_failed: { type: error, sound: none, text: "Could not place that chip on the table." }
+  players_only: { type: error, sound: none, text: "Only players can use /wager." }
+  usage: { type: usage, text: "Usage: /wager <sep>|</sep> /wager <amount> <sep>|</sep> /wager accept <sep>|</sep> /wager decline" }
+  no_table: { type: error, sound: none, text: "You have not bought into a pot." }
+  busy: { type: error, sound: none, text: "This table is already voting on a wager." }
+  need_item: { type: error, sound: none, text: "Hold the item you want to wager." }
+  use_click: { type: error, sound: none, text: "Place coins and valued chips by right-clicking the table." }
+  coins_only: { type: error, sound: none, text: "This table only takes coins." }
+  not_in_hand: { type: error, sound: none, text: "You are not in this hand. Wait for the next one." }
+  need_amount: { type: error, sound: none, text: "Enter a whole denar amount of 1 or more." }
+  no_vote: { type: error, sound: none, text: "There is no wager to vote on." }
+  not_eligible: { type: error, sound: none, text: "You cannot vote on this wager." }
+  already_voted: { type: info, text: "You already voted." }
+  proposed: { type: info, text: "<val>{player}</val> would like to wager {item} (<val>{amount}</val>x) for <val>{denars}</val> denars each." }
+  accepted: { type: success, text: "The table accepted <val>{player}</val>'s wager." }
+  place_click: { type: prompt, text: "Right-click the felt to place that item. You have <val>{seconds}</val> seconds." }
+  wrong_item: { type: error, sound: none, text: "Hold the same item you wagered." }
+  place_timeout: { type: error, sound: none, text: "You ran out of time to place that item." }
+  declined: { type: error, sound: none, text: "The table declined <val>{player}</val>'s wager." }
+  expired: { type: error, sound: none, text: "The wager vote expired." }
+  cancelled: { type: info, text: "Wager cancelled." }
+  gone: { type: error, sound: none, text: "You no longer have that item in hand." }
+  committed: { type: success, text: "Committed <val>{value}</val> denars this street (need <val>{need}</val>)." }
+  folded: { type: error, sound: none, text: "Not enough this street. Your chips from this street were returned." }
+  empty: { type: info, text: "There is nothing in the pot." }
+  paying: { type: error, sound: none, text: "The pot is already paying out." }
+  paid: { type: reward, text: "The pot went to <val>{player}</val>." }
+  no_bet_zone: { type: error, sound: none, text: "Too close to the shoe or house tray." }
+  tray_is_funded: { type: error, sound: none, text: "The house tray is stocked from the guild bank. Keep your own coins." }
+  no_flush: { type: error, sound: none, text: "You cannot pay the felt out by hand here. At a free play table only its owner can, between games." }
 
 dealer:
-  claimed: "#55ff55You are the dealer at this table."
-  already: "#aaaaaaYou are already the dealer here."
-  taken: "#ff5555Someone else is already the dealer."
-  none: "#ff5555No dealer"
-  left: "#aaaaaaThe dealer left the table."
-  unset: "#aaaaaaYou are no longer the dealer."
-  denied: "#ff5555You cannot deal at this table."
-  takeover: "#55ff55You took over as dealer."
-  staff_table: "#ff5555This is a house table. Nobody can take over its dealing."
-  float_held: "#ff5555The tray still holds a dealer's float. It goes back to them when they return."
-  no_flush: "#ff5555You cannot take the pot by hand during this game."
-  need_players: "#ff5555Someone else has to buy in before that item can go on the table."
+  claimed: { type: success, text: "You are the dealer at this table." }
+  already: { type: info, text: "You are already the dealer here." }
+  taken: { type: info, channel: action_bar, text: "<error>Someone else is already the dealer.</error>" }
+  none: { type: error, sound: none, text: "No dealer" }
+  left: { type: info, text: "The dealer left the table." }
+  unset: { type: info, text: "You are no longer the dealer." }
+  denied: { type: error, sound: none, text: "You cannot deal at this table." }
+  takeover: { type: success, text: "You took over as dealer." }
+  staff_table: { type: error, sound: none, text: "This is a house table. Nobody can take over its dealing." }
+  float_held: { type: error, sound: none, text: "The tray still holds a dealer's float. It goes back to them when they return." }
+  no_flush: { type: error, sound: none, text: "You cannot take the pot by hand during this game." }
+  need_players: { type: error, sound: none, text: "Someone else has to buy in before that item can go on the table." }
 
 session:
-  usage: "#aaaaaaUsage: /games session start #555555| #aaaaaa/games session stop"
-  started: "#55ff55Session started."
-  stopped: "#aaaaaaSession stopped."
-  already: "#ff5555This table already has a live session."
-  idle: "#ff5555This table has no live session."
+  usage: { type: usage, text: "Usage: /games session start <sep>|</sep> /games session stop" }
+  started: { type: success, text: "Session started." }
+  stopped: { type: info, text: "Session stopped." }
+  already: { type: info, channel: action_bar, text: "<error>This table already has a live session.</error>" }
+  idle: { type: info, channel: action_bar, text: "<error>This table has no live session.</error>" }
 
 bet:
-  usage: "#aaaaaaUsage: /games bet min <n> #555555| #aaaaaa/games bet max <n> #555555| #aaaaaa/games bet open #555555| #aaaaaa/games bet close #555555| #aaaaaa/games bet hit #555555| #aaaaaa/games bet stand #555555| #aaaaaa/games bet double #555555| #aaaaaa/games bet split"
-  not_dealer: "#ff5555You are not the dealer at this table."
-  need_limits: "#ff5555Set min and max before opening bets."
-  min_set: "#55ff55Minimum bet is {min}."
-  max_set: "#55ff55Maximum bet is {max}."
-  opened: "#55ff55Betting is open."
-  closed_cmd: "#aaaaaaBetting is closed."
-  closed: "#ff5555Betting is not open."
-  under_min: "#ff5555That bet is under the minimum ({min})."
-  over_max: "#ff5555That bet is over the maximum ({max})."
-  table_full: "#ff5555This table is full ({max} boxes)."
-  no_slots: "#ff5555This table cannot start a round. The guild is over its auto dealer slots."
-  need_live: "#ff5555Wait until cards are out and it is your turn."
-  not_actor: "#ff5555It is not your turn."
-  bust: "#ff5555Bust."
-  win: "#55ff55You win."
-  natural: "#55ff55Natural. Paid 3 to 2."
-  push: "#aaaaaaPush."
-  lose: "#ff5555The house wins."
-  owe: "#ff5555House short {amount} denars. Paid from the table."
-  bank_short: "#ff5555The house bank cannot cover that bet."
-  house_short: "#ff5555The house cannot cover a full round of splits and doubles. Bets returned."
-  need_chips: "#ff5555You need an equal extra bet in your inventory."
-  no_change: "#ff5555Your coins cannot make exactly {amount}. Best you can pay is {best}."
-  no_double: "#ff5555You cannot double this hand."
-  no_split: "#ff5555You cannot split this hand."
-  doubled: "#55ff55Doubled."
-  split: "#55ff55Split."
-  round_end: "#aaaaaaRound ends in {seconds} seconds."
-  forfeit: "#ff5555You left mid-round, so your bet is lost."
+  usage: { type: usage, text: "Usage: /games bet min <n> <sep>|</sep> /games bet max <n> <sep>|</sep> /games bet open <sep>|</sep> /games bet close <sep>|</sep> /games bet hit <sep>|</sep> /games bet stand <sep>|</sep> /games bet double <sep>|</sep> /games bet split" }
+  not_dealer: { type: error, sound: none, text: "You are not the dealer at this table." }
+  need_limits: { type: error, sound: none, text: "Set min and max before opening bets." }
+  min_set: { type: success, text: "Minimum bet is <val>{min}</val>." }
+  max_set: { type: success, text: "Maximum bet is <val>{max}</val>." }
+  opened: { type: success, text: "Betting is open." }
+  closed_cmd: { type: info, text: "Betting is closed." }
+  closed: { type: error, sound: none, text: "Betting is not open." }
+  under_min: { type: error, sound: none, text: "That bet is under the minimum (<val>{min}</val>)." }
+  over_max: { type: error, sound: none, text: "That bet is over the maximum (<val>{max}</val>)." }
+  table_full: { type: error, sound: none, text: "This table is full (<val>{max}</val> boxes)." }
+  no_slots: { type: error, sound: none, text: "This table cannot start a round. The guild is over its auto dealer slots." }
+  need_live: { type: info, channel: action_bar, text: "<error>Wait until cards are out and it is your turn.</error>" }
+  not_actor: { type: info, channel: action_bar, text: "<error>It is not your turn.</error>" }
+  bust: { type: error, sound: none, text: "Bust." }
+  win: { type: reward, text: "You win." }
+  natural: { type: reward, text: "Natural. Paid 3 to 2." }
+  push: { type: info, text: "Push." }
+  lose: { type: error, sound: none, text: "The house wins." }
+  owe: { type: error, sound: none, text: "House short <val>{amount}</val> denars. Paid from the table." }
+  bank_short: { type: error, sound: none, text: "The house bank cannot cover that bet." }
+  house_short: { type: error, sound: none, text: "The house cannot cover a full round of splits and doubles. Bets returned." }
+  need_chips: { type: error, sound: none, text: "You need an equal extra bet in your inventory." }
+  no_change: { type: error, sound: none, text: "Your coins cannot make exactly <val>{amount}</val>. Best you can pay is <val>{best}</val>." }
+  no_double: { type: error, sound: none, text: "You cannot double this hand." }
+  no_split: { type: error, sound: none, text: "You cannot split this hand." }
+  doubled: { type: success, text: "Doubled." }
+  split: { type: success, text: "Split." }
+  round_end: { type: info, text: "Round ends in <val>{seconds}</val> seconds." }
+  forfeit: { type: error, sound: none, text: "You left mid-round, so your bet is lost." }
 
 label:
-  title: "#ffaa00{name}"
-  dealer: "#55ffffDealer: {name}"
-  button: "#55ffffButton: {name}"
-  blinds: "#aaaaaaBlinds {small}/{big}"
-  holdem_preflop: "#aaaaaaHole cards"
-  holdem_flop: "#aaaaaaFlop"
-  holdem_turn: "#aaaaaaTurn"
-  holdem_river: "#aaaaaaRiver"
-  holdem_showdown: "#aaaaaaShowdown"
-  holdem_tocall: "#aaaaaaTo call {n}"
-  holdem_allin: "#ffaa00{name}: All in"
-  draw_bet: "#aaaaaaBetting"
-  draw_draw: "#aaaaaaDraw"
-  draw_showdown: "#aaaaaaShowdown"
-  draw_tocall: "#aaaaaaTo call {n}"
-  limits: "#aaaaaa{min}-{max}"
-  open: "#55ff55Open"
-  shuffle_shoe: "#ffaa00Shoe"
-  shuffle_round: "#ffaa00Round"
-  owner: "#55ffffOwner: {name}"
-  countdown: "#ffaa00{seconds}s"
-  countdown_bets: "#ffaa00Bets close in {seconds}s"
-  countdown_round: "#ffaa00Next round in {seconds}s"
-  turn: "#aaaaaaTurn: {name}"
-  box: "#aaaaaa{name} {stake}"
-  action: "#aaaaaaAction {total}"
-  pot: "#aaaaaaPot {n}"
-  pot_seat: "#aaaaaa{name} #ffd700{n}"
-  total: "#aaaaaa{n}"
-  total_hole: "#aaaaaa{up} + ?"
-  total_soft: "#aaaaaa{hard}/{soft}"
-  total_bust: "#ff5555Bust"
-  tray_total: "#aaaaaa{n}"
-  stake: "#ffd700{n}"
-  no_slots: "#ff5555No auto slots"
+  title: { type: info, text: "<accent>{name}</accent>" }
+  dealer: { type: info, text: "Dealer: <val>{name}</val>" }
+  button: { type: info, text: "Button: <val>{name}</val>" }
+  blinds: { type: info, text: "Blinds <val>{small}</val>/<val>{big}</val>" }
+  holdem_preflop: { type: info, text: "Hole cards" }
+  holdem_flop: { type: info, text: "Flop" }
+  holdem_turn: { type: info, text: "Turn" }
+  holdem_river: { type: info, text: "River" }
+  holdem_showdown: { type: info, text: "Showdown" }
+  holdem_tocall: { type: info, text: "To call <val>{n}</val>" }
+  holdem_allin: { type: warning, text: "<val>{name}</val>: All in" }
+  draw_bet: { type: info, text: "Betting" }
+  draw_draw: { type: info, text: "Draw" }
+  draw_showdown: { type: info, text: "Showdown" }
+  draw_tocall: { type: info, text: "To call <val>{n}</val>" }
+  limits: { type: info, text: "<val>{min}</val>-<val>{max}</val>" }
+  open: { type: success, text: "Open" }
+  shuffle_shoe: { type: warning, text: "Shoe" }
+  shuffle_round: { type: warning, text: "Round" }
+  owner: { type: info, text: "Owner: <val>{name}</val>" }
+  countdown: { type: warning, text: "<val>{seconds}</val>s" }
+  countdown_bets: { type: warning, text: "Bets close in <val>{seconds}</val>s" }
+  countdown_round: { type: warning, text: "Next round in <val>{seconds}</val>s" }
+  turn: { type: info, text: "Turn: <val>{name}</val>" }
+  box: { type: info, text: "<val>{name}</val> <val>{stake}</val>" }
+  action: { type: info, text: "Action <val>{total}</val>" }
+  pot: { type: info, text: "Pot <val>{n}</val>" }
+  pot_seat: { type: info, text: "<val>{name}</val> <val>{n}</val>" }
+  total: { type: info, text: "<val>{n}</val>" }
+  total_hole: { type: info, text: "<val>{up}</val> + ?" }
+  total_soft: { type: info, text: "<val>{hard}</val>/<val>{soft}</val>" }
+  total_bust: { type: error, sound: none, text: "Bust" }
+  tray_total: { type: info, text: "<val>{n}</val>" }
+  stake: { type: info, text: "<val>{n}</val>" }
+  no_slots: { type: error, sound: none, text: "No auto slots" }
+  house_dealer: { type: info, text: "Dealer" }
+  automatic: { type: info, text: "Auto" }
+
+# Optional replacements for help.yml, e.g. books.poker.page-1.
+books:
+  index:
+    title: { type: info, text: "{value}" }
+    author: { type: info, text: "{value}" }
+    page-1: { type: info, text: "{page}" }
+    page-2: { type: info, text: "{page}" }
+    page-3: { type: info, text: "{page}" }
+    page-4: { type: info, text: "{page}" }
+    page-5: { type: info, text: "{page}" }
+    page-6: { type: info, text: "{page}" }
+  blackjack:
+    title: { type: info, text: "{value}" }
+    author: { type: info, text: "{value}" }
+    page-1: { type: info, text: "{page}" }
+    page-2: { type: info, text: "{page}" }
+    page-3: { type: info, text: "{page}" }
+    page-4: { type: info, text: "{page}" }
+    page-5: { type: info, text: "{page}" }
+    page-6: { type: info, text: "{page}" }
+    page-7: { type: info, text: "{page}" }
+    page-8: { type: info, text: "{page}" }
+    page-9: { type: info, text: "{page}" }
+    page-10: { type: info, text: "{page}" }
+    page-11: { type: info, text: "{page}" }
+    page-12: { type: info, text: "{page}" }
+    page-13: { type: info, text: "{page}" }
+    page-14: { type: info, text: "{page}" }
+    page-15: { type: info, text: "{page}" }
+    page-16: { type: info, text: "{page}" }
+    page-17: { type: info, text: "{page}" }
+  poker:
+    title: { type: info, text: "{value}" }
+    author: { type: info, text: "{value}" }
+    page-1: { type: info, text: "{page}" }
+    page-2: { type: info, text: "{page}" }
+    page-3: { type: info, text: "{page}" }
+    page-4: { type: info, text: "{page}" }
+    page-5: { type: info, text: "{page}" }
+    page-6: { type: info, text: "{page}" }
+    page-7: { type: info, text: "{page}" }
+    page-8: { type: info, text: "{page}" }
+    page-9: { type: info, text: "{page}" }
+    page-10: { type: info, text: "{page}" }
+    page-11: { type: info, text: "{page}" }
+    page-12: { type: info, text: "{page}" }
+    page-13: { type: info, text: "{page}" }
+    page-14: { type: info, text: "{page}" }
+    page-15: { type: info, text: "{page}" }
+    page-16: { type: info, text: "{page}" }
+    page-17: { type: info, text: "{page}" }
+    page-18: { type: info, text: "{page}" }
+    page-19: { type: info, text: "{page}" }
+    page-20: { type: info, text: "{page}" }
+  draw:
+    title: { type: info, text: "{value}" }
+    author: { type: info, text: "{value}" }
+    page-1: { type: info, text: "{page}" }
+    page-2: { type: info, text: "{page}" }
+    page-3: { type: info, text: "{page}" }
+    page-4: { type: info, text: "{page}" }
+    page-5: { type: info, text: "{page}" }
+    page-6: { type: info, text: "{page}" }
+    page-7: { type: info, text: "{page}" }
+    page-8: { type: info, text: "{page}" }
+    page-9: { type: info, text: "{page}" }
+  freeplay:
+    title: { type: info, text: "{value}" }
+    author: { type: info, text: "{value}" }
+    page-1: { type: info, text: "{page}" }
+    page-2: { type: info, text: "{page}" }
+    page-3: { type: info, text: "{page}" }
+    page-4: { type: info, text: "{page}" }
+    page-5: { type: info, text: "{page}" }
+    page-6: { type: info, text: "{page}" }

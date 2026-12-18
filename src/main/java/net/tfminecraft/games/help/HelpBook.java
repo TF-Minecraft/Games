@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
 
+import net.tfminecraft.games.Messages;
 import net.tfminecraft.tlibs.objects.api.subapi.StringFormatter;
 
 /**
@@ -21,6 +22,16 @@ public record HelpBook(String title, String author, List<String> pages) {
     /** A book title longer than this is refused by the client. */
     private static final int TITLE_MAX = 32;
 
+    /** Resolve both files once so a failed reload cannot mix new pages with an old book. */
+    public static HelpBook render(String id, String title, String author, List<String> pages) {
+        List<String> rendered = new ArrayList<>();
+        for (String page : pages) {
+            rendered.add(Messages.page(id, rendered.size() + 1, page));
+        }
+        return new HelpBook(Messages.bookField(id, "title", title.isBlank() ? "Help" : title),
+                Messages.bookField(id, "author", author.isBlank() ? "The house" : author), List.copyOf(rendered));
+    }
+
     /**
      * Show the book without giving one away. The player is left holding whatever they had.
      * The loader only keeps books with pages and always supplies a title and author, though
@@ -31,13 +42,9 @@ public record HelpBook(String title, String author, List<String> pages) {
     public void openFor(Player player) {
         ItemStack item = new ItemStack(Material.WRITTEN_BOOK);
         BookMeta meta = (BookMeta) item.getItemMeta();
-        meta.setTitle(trim(title.isBlank() ? "Help" : title));
-        meta.setAuthor(StringFormatter.formatHex(author.isBlank() ? "The house" : author));
-        List<String> out = new ArrayList<>();
-        for (String page : pages) {
-            out.add(StringFormatter.formatHex(page));
-        }
-        meta.setPages(out);
+        meta.setTitle(trim(title));
+        meta.setAuthor(StringFormatter.formatHex(author));
+        meta.setPages(pages);
         item.setItemMeta(meta);
         player.openBook(item);
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 1f, 1f);

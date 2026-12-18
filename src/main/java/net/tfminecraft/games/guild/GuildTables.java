@@ -1,5 +1,6 @@
 package net.tfminecraft.games.guild;
 
+import net.tfminecraft.games.Chat;
 import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -167,12 +168,12 @@ public final class GuildTables {
     public static void tellRefuse(Player player, String key, TableHouse house) {
         if ("place.no_slots".equals(key)) {
             String id = house.ownerGuildId();
-            player.sendMessage(Messages.get(key,
+            Chat.send(player, Messages.get(key,
                     "used", String.valueOf(count(id)),
                     "cap", String.valueOf(cap(id))));
             return;
         }
-        player.sendMessage(Messages.get(key));
+        Chat.send(player, Messages.get(key));
     }
 
     public static void stampGuild(Player player, TableHouse house) {

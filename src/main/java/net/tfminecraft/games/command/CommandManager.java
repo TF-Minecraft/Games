@@ -1,5 +1,6 @@
 package net.tfminecraft.games.command;
 
+import net.tfminecraft.games.Chat;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -49,57 +50,57 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         }
         if (args.length == 0) {
             if (sender.hasPermission("games.admin")) {
-                sender.sendMessage(Messages.get("admin.usage"));
+                Chat.send(sender, Messages.get("admin.usage"));
                 return true;
             }
             if (sender.hasPermission("games.bet")) {
-                sender.sendMessage(Messages.get("bet.usage"));
+                Chat.send(sender, Messages.get("bet.usage"));
                 return true;
             }
             if (sender.hasPermission("games.help")) {
-                sender.sendMessage(Messages.get("help.hint"));
+                Chat.send(sender, Messages.get("help.hint"));
                 return true;
             }
-            sender.sendMessage(Messages.get("admin.no_permission"));
+            Chat.send(sender, Messages.get("admin.no_permission"));
             return true;
         }
         if (args[0].equalsIgnoreCase("help")) {
             if (!sender.hasPermission("games.help")) {
-                sender.sendMessage(Messages.get("admin.no_permission"));
+                Chat.send(sender, Messages.get("admin.no_permission"));
                 return true;
             }
             return handleHelp(sender, args);
         }
         if (args[0].equalsIgnoreCase("poker")) {
             if (!(sender instanceof Player player)) {
-                sender.sendMessage(Messages.get("place.players_only"));
+                Chat.send(sender, Messages.get("place.players_only"));
                 return true;
             }
             if (!sender.hasPermission("games.bet")) {
-                sender.sendMessage(Messages.get("admin.no_permission"));
+                Chat.send(sender, Messages.get("admin.no_permission"));
                 return true;
             }
             return PokerCommands.execute(player, args);
         }
         if (args[0].equalsIgnoreCase("bet")) {
             if (!sender.hasPermission("games.bet")) {
-                sender.sendMessage(Messages.get("admin.no_permission"));
+                Chat.send(sender, Messages.get("admin.no_permission"));
                 return true;
             }
             return handleBet(sender, args);
         }
         if (!sender.hasPermission("games.admin")) {
-            sender.sendMessage(Messages.get("admin.no_permission"));
+            Chat.send(sender, Messages.get("admin.no_permission"));
             return true;
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "reload":
                 if (!sender.hasPermission("games.admin.reload")) {
-                    sender.sendMessage(Messages.get("admin.no_permission"));
+                    Chat.send(sender, Messages.get("admin.no_permission"));
                     return true;
                 }
                 boolean ok = Games.plugin.reloadAll();
-                sender.sendMessage(Messages.get(ok ? "reload.success" : "reload.failed"));
+                Messages.reportReload(sender, ok);
                 return true;
             case "deck":
                 return handleDeck(sender, args);
@@ -114,20 +115,20 @@ public class CommandManager implements CommandExecutor, TabCompleter {
             case "deal":
                 return handleDeal(sender, args);
             default:
-                sender.sendMessage(Messages.get("admin.usage"));
+                Chat.send(sender, Messages.get("admin.usage"));
                 return true;
         }
     }
 
     private boolean handleHelp(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Messages.get("help.player_only"));
+            Chat.send(sender, Messages.get("help.player_only"));
             return true;
         }
         String id = args.length > 1 ? args[1] : "index";
         HelpBook book = Cache.helpBook(id);
         if (book == null) {
-            player.sendMessage(Messages.get("help.unknown", "games", helpIds()));
+            Chat.send(player, Messages.get("help.unknown", "games", helpIds()));
             return true;
         }
         book.openFor(player);
@@ -151,18 +152,18 @@ public class CommandManager implements CommandExecutor, TabCompleter {
 
     private boolean handleDeck(CommandSender sender, String[] args) {
         if (args.length < 2 || !args[1].equalsIgnoreCase("test")) {
-            sender.sendMessage(Messages.get("deck.usage"));
+            Chat.send(sender, Messages.get("deck.usage"));
             return true;
         }
         String setName = args.length >= 3 ? args[2] : Cache.pokerCardSet;
         Optional<Deck> created = Deck.create(setName);
         if (created.isEmpty()) {
-            sender.sendMessage(Messages.get("deck.unknown_set", "set", setName));
+            Chat.send(sender, Messages.get("deck.unknown_set", "set", setName));
             return true;
         }
         Deck deck = created.get();
         deck.shuffle();
-        sender.sendMessage(Messages.get("deck.shuffled",
+        Chat.send(sender, Messages.get("deck.shuffled",
                 "set", deck.getSetName(),
                 "count", String.valueOf(deck.size())));
 
@@ -178,21 +179,21 @@ public class CommandManager implements CommandExecutor, TabCompleter {
             }
             last = card;
         }
-        sender.sendMessage(Messages.get("deck.drawn",
+        Chat.send(sender, Messages.get("deck.drawn",
                 "drawn", String.valueOf(drawn),
                 "jokers", String.valueOf(jokers),
                 "remaining", String.valueOf(deck.remaining())));
 
         boolean emptyOk = deck.draw().isEmpty();
-        sender.sendMessage(Messages.get(emptyOk ? "deck.empty_ok" : "deck.empty_failed"));
+        Chat.send(sender, Messages.get(emptyOk ? "deck.empty_ok" : "deck.empty_failed"));
 
         // Deck.create refuses an empty set, so at least one card was drawn.
         deck.discard(last);
-        sender.sendMessage(Messages.get("deck.discarded",
+        Chat.send(sender, Messages.get("deck.discarded",
                 "discarded", String.valueOf(deck.discarded()),
                 "remaining", String.valueOf(deck.remaining())));
         deck.recycle();
-        sender.sendMessage(Messages.get("deck.recycled",
+        Chat.send(sender, Messages.get("deck.recycled",
                 "remaining", String.valueOf(deck.remaining()),
                 "discarded", String.valueOf(deck.discarded())));
         return true;
@@ -200,21 +201,21 @@ public class CommandManager implements CommandExecutor, TabCompleter {
 
     private boolean handleDisplay(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Messages.get("display.players_only"));
+            Chat.send(sender, Messages.get("display.players_only"));
             return true;
         }
         if (args.length < 2 || !args[1].equalsIgnoreCase("test")) {
-            sender.sendMessage(Messages.get("display.usage"));
+            Chat.send(sender, Messages.get("display.usage"));
             return true;
         }
         if (!ProtocolLibBridge.isReady()) {
-            sender.sendMessage(Messages.get("display.not_ready"));
+            Chat.send(sender, Messages.get("display.not_ready"));
             return true;
         }
         Location origin = lookLocation(player);
         ItemStack back = itemFromPath(CardLoader.getBackItem());
         if (back == null) {
-            sender.sendMessage(Messages.get("display.missing_item"));
+            Chat.send(sender, Messages.get("display.missing_item"));
             return true;
         }
         Card faceCard = CardLoader.get("cerrith_1");
@@ -222,7 +223,7 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         UUID tokenId = UUID.randomUUID();
         DisplayPose pose = DisplayPose.identity(Cache.cardScale);
         if (!DisplayManager.get().spawn(tokenId, origin, back, pose)) {
-            sender.sendMessage(Messages.get("display.spawn_failed"));
+            Chat.send(sender, Messages.get("display.spawn_failed"));
             return true;
         }
         DisplayManager.get().setItemFor(tokenId, player, face);
@@ -233,7 +234,7 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         UUID interactionId = interaction.getUniqueId();
         UUID labelId = label.getUniqueId();
 
-        sender.sendMessage(Messages.get("display.spawned"));
+        Chat.send(sender, Messages.get("display.spawned"));
         Bukkit.getScheduler().runTaskLater(Games.plugin, () -> {
             DisplayManager.get().setTransform(tokenId, pose.withTranslation(0.8f, 0f, 0f), Cache.interpolationTicks);
         }, 5L);
@@ -247,7 +248,7 @@ public class CommandManager implements CommandExecutor, TabCompleter {
 
     private boolean handlePlace(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Messages.get("place.players_only"));
+            Chat.send(sender, Messages.get("place.players_only"));
             return true;
         }
         if (args.length >= 2 && (args[1].equalsIgnoreCase("poker") || args[1].equalsIgnoreCase("draw")
@@ -257,11 +258,11 @@ public class CommandManager implements CommandExecutor, TabCompleter {
                 return true;
             }
             TableManager.get().armPlace(player, args[1].toLowerCase(Locale.ROOT), false);
-            player.sendMessage(Messages.get("place.armed_admin"));
+            Chat.send(player, Messages.get("place.armed_admin"));
             return true;
         }
         if (args.length >= 2) {
-            sender.sendMessage(Messages.get("place.usage"));
+            Chat.send(sender, Messages.get("place.usage"));
             return true;
         }
         GameSelectGui.open(player, false, null);
@@ -270,19 +271,19 @@ public class CommandManager implements CommandExecutor, TabCompleter {
 
     private boolean handlePayout(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Messages.get("place.players_only"));
+            Chat.send(sender, Messages.get("place.players_only"));
             return true;
         }
         Table table = TableManager.get().tableNear(player);
         if (table == null) {
-            player.sendMessage(Messages.get("wager.no_table"));
+            Chat.send(player, Messages.get("wager.no_table"));
             return true;
         }
         Player winner = player;
         if (args.length >= 2) {
             winner = Bukkit.getPlayerExact(args[1]);
             if (winner == null || !winner.isOnline()) {
-                player.sendMessage(Messages.get("admin.unknown_player", "name", args[1]));
+                Chat.send(player, Messages.get("admin.unknown_player", "name", args[1]));
                 return true;
             }
         }
@@ -292,48 +293,48 @@ public class CommandManager implements CommandExecutor, TabCompleter {
 
     private boolean handleSession(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Messages.get("place.players_only"));
+            Chat.send(sender, Messages.get("place.players_only"));
             return true;
         }
         if (args.length < 2 || (!args[1].equalsIgnoreCase("start") && !args[1].equalsIgnoreCase("stop"))) {
-            sender.sendMessage(Messages.get("session.usage"));
+            Chat.send(sender, Messages.get("session.usage"));
             return true;
         }
         Table table = TableManager.get().tableNear(player);
         if (table == null) {
-            player.sendMessage(Messages.get("wager.no_table"));
+            Chat.send(player, Messages.get("wager.no_table"));
             return true;
         }
         if (args[1].equalsIgnoreCase("start")) {
             if (table.live()) {
-                player.sendMessage(Messages.get("session.already"));
+                Messages.refuse(player, "session.already");
                 return true;
             }
             TableManager.get().beginSession(table);
-            player.sendMessage(Messages.get("session.started"));
+            Chat.send(player, Messages.get("session.started"));
             return true;
         }
         if (!table.live()) {
-            player.sendMessage(Messages.get("session.idle"));
+            Messages.refuse(player, "session.idle");
             return true;
         }
         TableManager.get().endSession(table);
-        player.sendMessage(Messages.get("session.stopped"));
+        Chat.send(player, Messages.get("session.stopped"));
         return true;
     }
 
     private boolean handleBet(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Messages.get("place.players_only"));
+            Chat.send(sender, Messages.get("place.players_only"));
             return true;
         }
         if (args.length < 2) {
-            player.sendMessage(Messages.get("bet.usage"));
+            Chat.send(player, Messages.get("bet.usage"));
             return true;
         }
         Table table = TableManager.get().tableNearby(player);
         if (table == null) {
-            player.sendMessage(Messages.get("wager.no_table"));
+            Chat.send(player, Messages.get("wager.no_table"));
             return true;
         }
         String action = args[1].toLowerCase(Locale.ROOT);
@@ -343,57 +344,57 @@ public class CommandManager implements CommandExecutor, TabCompleter {
             return handleBetPlay(player, table, action);
         }
         if (!player.getUniqueId().equals(table.dealerId())) {
-            player.sendMessage(Messages.get("bet.not_dealer"));
+            Chat.send(player, Messages.get("bet.not_dealer"));
             return true;
         }
         if (table.live()) {
-            player.sendMessage(Messages.get("session.already"));
+            Messages.refuse(player, "session.already");
             return true;
         }
         switch (action) {
             case "min":
             case "max":
                 if (args.length < 3) {
-                    player.sendMessage(Messages.get("bet.usage"));
+                    Chat.send(player, Messages.get("bet.usage"));
                     return true;
                 }
                 int n;
                 try {
                     n = Integer.parseInt(args[2]);
                 } catch (NumberFormatException ex) {
-                    player.sendMessage(Messages.get("bet.usage"));
+                    Chat.send(player, Messages.get("bet.usage"));
                     return true;
                 }
                 if (n < 1) {
-                    player.sendMessage(Messages.get("bet.usage"));
+                    Chat.send(player, Messages.get("bet.usage"));
                     return true;
                 }
                 if (action.equals("min")) {
                     if (table.maxBet() > 0 && n > table.maxBet()) {
-                        player.sendMessage(Messages.get("bet.usage"));
+                        Chat.send(player, Messages.get("bet.usage"));
                         return true;
                     }
                     table.setMinBet(n);
-                    player.sendMessage(Messages.get("bet.min_set", "min", String.valueOf(n)));
+                    Chat.send(player, Messages.get("bet.min_set", "min", String.valueOf(n)));
                 } else {
                     if (table.minBet() > 0 && n < table.minBet()) {
-                        player.sendMessage(Messages.get("bet.usage"));
+                        Chat.send(player, Messages.get("bet.usage"));
                         return true;
                     }
                     table.setMaxBet(n);
-                    player.sendMessage(Messages.get("bet.max_set", "max", String.valueOf(n)));
+                    Chat.send(player, Messages.get("bet.max_set", "max", String.valueOf(n)));
                 }
                 TableManager.get().refreshLabel(table);
                 return true;
             case "open":
                 // Setting a minimum raises the maximum to at least match it, so only the minimum can be unset.
                 if (table.minBet() < 1) {
-                    player.sendMessage(Messages.get("bet.need_limits"));
+                    Chat.send(player, Messages.get("bet.need_limits"));
                     return true;
                 }
                 table.setBetOpen(true);
                 TableManager.get().refreshLabel(table);
-                player.sendMessage(Messages.get("bet.opened"));
+                Chat.send(player, Messages.get("bet.opened"));
                 return true;
             case "close":
                 table.setBetOpen(false);
@@ -404,35 +405,35 @@ public class CommandManager implements CommandExecutor, TabCompleter {
                     TableManager.get().beginSession(table);
                 }
                 TableManager.get().refreshLabel(table);
-                player.sendMessage(Messages.get("bet.closed_cmd"));
+                Chat.send(player, Messages.get("bet.closed_cmd"));
                 return true;
             default:
-                player.sendMessage(Messages.get("bet.usage"));
+                Chat.send(player, Messages.get("bet.usage"));
                 return true;
         }
     }
 
     private boolean handleBetPlay(Player player, Table table, String action) {
         if (!table.live()) {
-            player.sendMessage(Messages.get("bet.need_live"));
+            Messages.refuse(player, "bet.need_live");
             return true;
         }
         Game game = GamesRegistry.of(table.getGameId());
         if (game == null) {
-            player.sendMessage(Messages.get("bet.need_live"));
+            Messages.refuse(player, "bet.need_live");
             return true;
         }
         if (game.allowPlayChat(table, player)) {
             TableManager.get().applyPlayCall(player, action);
             return true;
         }
-        player.sendMessage(Messages.get("bet.not_actor"));
+        Messages.refuse(player, "bet.not_actor");
         return true;
     }
 
     private boolean handleDeal(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Messages.get("place.players_only"));
+            Chat.send(sender, Messages.get("place.players_only"));
             return true;
         }
         if (args.length >= 2 && args[1].equalsIgnoreCase("table")) {
@@ -443,32 +444,32 @@ public class CommandManager implements CommandExecutor, TabCompleter {
             try {
                 n = Integer.parseInt(args[1]);
             } catch (NumberFormatException ex) {
-                sender.sendMessage(Messages.get("deal.usage"));
+                Chat.send(sender, Messages.get("deal.usage"));
                 return true;
             }
             if (n < 1) {
-                sender.sendMessage(Messages.get("deal.usage"));
+                Chat.send(sender, Messages.get("deal.usage"));
                 return true;
             }
         }
         Table table = TableManager.get().tableNear(player);
         if (table == null) {
-            player.sendMessage(Messages.get("wager.no_table"));
+            Chat.send(player, Messages.get("wager.no_table"));
             return true;
         }
         TableManager.get().dealToPlayer(table, player, n);
-        player.sendMessage(Messages.get("deal.done", "count", String.valueOf(n)));
+        Chat.send(player, Messages.get("deal.done", "count", String.valueOf(n)));
         return true;
     }
 
     private boolean handleDealTable(Player player, String[] args) {
         if (args.length < 3) {
-            player.sendMessage(Messages.get("deal.table_usage"));
+            Chat.send(player, Messages.get("deal.table_usage"));
             return true;
         }
         String pile = args[2].toLowerCase(Locale.ROOT);
         if (!pile.equals("board") && !pile.equals("dealer")) {
-            player.sendMessage(Messages.get("deal.table_usage"));
+            Chat.send(player, Messages.get("deal.table_usage"));
             return true;
         }
         int n = 1;
@@ -481,11 +482,11 @@ public class CommandManager implements CommandExecutor, TabCompleter {
             try {
                 n = Integer.parseInt(args[i]);
             } catch (NumberFormatException ex) {
-                player.sendMessage(Messages.get("deal.table_usage"));
+                Chat.send(player, Messages.get("deal.table_usage"));
                 return true;
             }
             if (n < 1) {
-                player.sendMessage(Messages.get("deal.table_usage"));
+                Chat.send(player, Messages.get("deal.table_usage"));
                 return true;
             }
             i++;
@@ -495,11 +496,11 @@ public class CommandManager implements CommandExecutor, TabCompleter {
         }
         Table table = TableManager.get().tableNear(player);
         if (table == null) {
-            player.sendMessage(Messages.get("wager.no_table"));
+            Chat.send(player, Messages.get("wager.no_table"));
             return true;
         }
         TableManager.get().dealToTable(table, pile, n, faceUp);
-        player.sendMessage(Messages.get("deal.table_done", "pile", pile, "count", String.valueOf(n)));
+        Chat.send(player, Messages.get("deal.table_done", "pile", pile, "count", String.valueOf(n)));
         return true;
     }
 

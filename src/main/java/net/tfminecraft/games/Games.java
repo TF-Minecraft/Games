@@ -114,10 +114,12 @@ public class Games extends JavaPlugin {
     private boolean loadConfigs() {
         boolean ok = true;
         ok &= configLoader.loadSafe(new File(getDataFolder(), "config.yml"));
-        Messages.load(new File(getDataFolder(), "messages.yml"));
+        boolean messagesRead = Messages.load(this);
         ok &= gamesLoader.loadSafe(new File(getDataFolder(), "games.yml"));
         ok &= cardLoader.loadSafe(new File(getDataFolder(), "cards.yml"));
-        ok &= helpLoader.loadSafe(new File(getDataFolder(), "help.yml"));
+        if (messagesRead) {
+            ok &= helpLoader.loadSafe(new File(getDataFolder(), "help.yml"));
+        }
         if (ok) {
             getLogger().info("[Games] Configs loaded.");
         }
@@ -201,7 +203,6 @@ public class Games extends JavaPlugin {
     private void createConfigs() {
         String[] defaultFiles = {
             "config.yml",
-            "messages.yml",
             "cards.yml",
             "games.yml",
             "help.yml"
